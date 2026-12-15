@@ -736,6 +736,16 @@
   content.appendChild(track);
   content.appendChild(fill);
   function dotY(el){ return el.offsetHeight / 2; }
+  function offsetIn(el, root){
+    var y = 0, cur = el;
+    while (cur && cur !== root) {
+      y += cur.offsetTop;
+      var p = cur.offsetParent;
+      if (p && p !== root) y += p.clientTop;
+      cur = p;
+    }
+    return cur === root ? y : (el.getBoundingClientRect().top - root.getBoundingClientRect().top);
+  }
   /* 与目录高亮同线同元素（目录脚本同为 LINE=120）：实验大标题按所在 .exp-head 计，小节标题按自身计 */
   var LINE = 120;
   var triggers = items.map(function(el){ return el.closest('.exp-head') || el; });
@@ -743,15 +753,14 @@
   function update(){
     ticking = false;
     var cTop = content.getBoundingClientRect().top;
-    var vTops = items.map(function(el){ return el.getBoundingClientRect().top + dotY(el); });
+    var tops = items.map(function(el){ return offsetIn(el, content) + dotY(el); });
     var lastIdx = -1;
     items.forEach(function(el, i){
-      var lit = triggers[i].getBoundingClientRect().top <= LINE;
+      var lit = (cTop + offsetIn(triggers[i], content)) <= LINE;
       el.classList.toggle('tl-on', lit);
       if (lit) lastIdx = i;
     });
     items.forEach(function(el, i){ el.classList.toggle('tl-now', i === lastIdx); });
-    var tops = vTops.map(function(t){ return t - cTop; });
     var cap = lastIdx + 1 < tops.length ? tops[lastIdx + 1] : tops[tops.length - 1];
     /* 端点=判定线在内容坐标中的位置（与点亮同源，线到点即亮）；
        实验大标题按 .exp-head 顶部点亮、圆心尚在判定线下方时用最后点亮圆心兜底，保证线盖住所有已点亮圆点 */
@@ -770,6 +779,6 @@
   update();
 })();
 </script>
-  <script src="nav.js?v=53"></script>
+  <script src="nav.js?v=54"></script>
 </body>
 </html>

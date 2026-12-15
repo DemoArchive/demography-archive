@@ -821,8 +821,6 @@
       setTimeout(finish, (delayMs || 0) + 650);
     }
 
-    var fadeOnlySelector = ".article h2[id], .article p.finale, .article .exp-head, .article .sec-t";
-
     /* 整块级联目标清单：矩形卡片/图文块整体作为一个单元显现，不拆分内部结构 */
     var blockSelectors = [
       ".hero > h1", ".hero > .statement-inline", ".hero > .lede", ".hero > .sub",
@@ -832,7 +830,7 @@
       ".clocks .clock-card", ".clocks .c-note",
       ".story .chart-wrap",
       ".tiles .tile-wide", ".tiles .tile-grid .tile",
-      ".content .article > p:not(.finale)", ".content .article > h2[id]", ".content .article > p.finale",
+      ".content .article > p", ".content .article > h2",
       ".content .divider",
       ".debate > .d-head", ".debate > .tag", ".debate > .claim", ".debate > .reply-p", ".debate > .reply-list", ".debate > .args > .arg",
       ".voice > .v-head",
@@ -884,7 +882,6 @@
         if (!markSeen(el)) return;
 
         el.classList.add("ap-anim-wait");
-        if (el.matches(fadeOnlySelector)) el.classList.add("ap-anim-fade");
         var item = { el: el, revealed: false };
         allWaiting.push(item);
 
