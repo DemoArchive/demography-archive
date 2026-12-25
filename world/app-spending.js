@@ -17,8 +17,26 @@ var RANK_YEARS = [2021, 2022, 2023];  /* 可切换的排名年份 */
 var year = 2021;                      /* 当前排名年份 */
 var sel = 'ISL';                      /* 当前选中（默认：2021 年最高的冰岛） */
 
-var BLUE = '#3E6AE1', INK = '#171A20', LINE = '#EEEEEE', FAINT = '#8E8E8E';
-var BAR = '#D6D8DC', BAR_HOVER = '#A9ADB3', CTX = '#D8D9DC', MED = '#8E8E8E';
+function isDark(){ return document.documentElement.getAttribute('data-theme') === 'dark'; }
+function tc(){
+  var d = isDark();
+  return {
+    blue:      d ? '#5B8BFF' : '#3E6AE1',
+    blueHover: d ? '#82A9FF' : '#2445A8',
+    ink:       d ? '#F5F5F7' : '#171A20',
+    body:      d ? '#D1D1D6' : '#393C41',
+    muted:     d ? '#A1A1A6' : '#5C5E62',
+    line:      d ? '#2C2C2E' : '#EEEEEE',
+    faint:     d ? '#8E8E93' : '#8E8E8E',
+    bar:       d ? '#3A3A40' : '#D6D8DC',
+    barHover:  d ? '#54545C' : '#A9ADB3',
+    ctx:       d ? '#2E2E34' : '#D8D9DC',
+    med:       d ? '#8E8E93' : '#8E8E8E',
+    pointer:   d ? '#48484D' : '#D0D1D2',
+    tipBg:     d ? '#1C1C1E' : '#FFFFFF',
+    tipBorder: d ? '#3A3A3E' : '#EEEEEE'
+  };
+}
 var FONT = 'Noto Sans SC, Arial, sans-serif';
 var MQ_NARROW = window.matchMedia('(max-width:960px)');
 
@@ -60,6 +78,7 @@ var barEl = document.getElementById('sp-barChart');
 var bar = echarts.init(barEl, null, { renderer: 'canvas' });
 
 function barOption(){
+  var c = tc();
   /* 升序排列：yAxis category 默认第一项在底部，数值最大者自然显示在顶部 */
   var rows = yearRows(year).sort(function(a, b){ return a.v - b.v; });
   var names = rows.map(function(o){ return o.r.n; });
@@ -68,9 +87,9 @@ function barOption(){
     var isSel = o.r.c === sel;
     return {
       value: o.v,
-      itemStyle: { color: isSel ? BLUE : BAR, borderRadius: 2 },
-      emphasis: { itemStyle: { color: isSel ? '#2445A8' : BAR_HOVER } },
-      label: { color: isSel ? BLUE : FAINT, fontWeight: isSel ? 500 : 400 }
+      itemStyle: { color: isSel ? c.blue : c.bar, borderRadius: 2 },
+      emphasis: { itemStyle: { color: isSel ? c.blueHover : c.barHover } },
+      label: { color: isSel ? c.blue : c.faint, fontWeight: isSel ? 500 : 400 }
     };
   });
   /* 生育率细条（下轴 0–4）：紧随支出条形下方，同排成对对照 */
@@ -88,35 +107,38 @@ function barOption(){
       : { left: 84, right: 54, top: 24, bottom: 24 },
     tooltip: {
       trigger: 'item',
-      textStyle: { fontSize: 11.5, fontFamily: FONT },
+      backgroundColor: c.tipBg,
+      borderColor: c.tipBorder,
+      borderWidth: 1,
+      textStyle: { color: c.ink, fontSize: 11.5, fontFamily: FONT },
       formatter: function(p){
         var o = rows[p.dataIndex];
         var f = o.r.f[fi];
         return '<b>' + o.r.n + '</b>　' + year + ' 年<br>' +
-          '<span style="color:' + BLUE + '">■</span> 补贴支出：' + fmt2(o.v) + '% GDP' +
-          '<br><span style="color:' + INK + '">■</span> 生育率：' + (f == null ? '—' : fmt2(f));
+          '<span style="color:' + c.blue + '">■</span> 补贴支出：' + fmt2(o.v) + '% GDP' +
+          '<br><span style="color:' + c.ink + '">■</span> 生育率：' + (f == null ? '—' : fmt2(f));
       }
     },
     xAxis: [
       {
         type: 'value', splitNumber: 5, position: 'top',
         axisLine: { show: false }, axisTick: { show: false },
-        splitLine: { lineStyle: { color: LINE } },
-        axisLabel: { fontFamily: FONT, fontSize: 10, color: FAINT, formatter: function(v){ return v + '%'; } }
+        splitLine: { lineStyle: { color: c.line } },
+        axisLabel: { fontFamily: FONT, fontSize: 10, color: c.faint, formatter: function(v){ return v + '%'; } }
       },
       {
         type: 'value', min: 0, max: 4, interval: 1,
         axisLine: { show: false }, axisTick: { show: false }, splitLine: { show: false },
-        axisLabel: { fontFamily: FONT, fontSize: 10, color: FAINT }
+        axisLabel: { fontFamily: FONT, fontSize: 10, color: c.faint }
       }
     ],
     yAxis: {
       type: 'category', data: names,
       axisLine: { show: false }, axisTick: { show: false },
       axisLabel: {
-        fontFamily: FONT, fontSize: 11.5, color: '#393C41',
+        fontFamily: FONT, fontSize: 11.5, color: c.body,
         formatter: function(v){ return v === selRow().n ? '{sel|' + v + '}' : v; },
-        rich: { sel: { color: INK, fontWeight: 500 } }
+        rich: { sel: { color: c.ink, fontWeight: 500 } }
       }
     },
     series: [
@@ -130,7 +152,7 @@ function barOption(){
       {
         type: 'bar', xAxisIndex: 1, yAxisIndex: 0, data: sub, barWidth: 3,
         cursor: 'pointer', z: 3,
-        itemStyle: { color: INK, borderRadius: 2 }
+        itemStyle: { color: c.ink, borderRadius: 2 }
       }
     ]
   };
@@ -140,7 +162,7 @@ function renderBar(){
   var n = yearRows(year).length;
   barEl.style.height = Math.max(330, n * 23 + 78) + 'px';
   bar.resize();
-  bar.setOption(barOption());
+  bar.setOption(barOption(), true);
   var med = median(yearRows(year).map(function(o){ return o.v; }));
   document.getElementById('sp-barCap').textContent =
     (n === LIST.length ? '共' + LIST.length + ' 国' : n + ' / ' + LIST.length + ' 国有数据') +
@@ -184,27 +206,28 @@ function fertAxis(vs){
 }
 
 function trendOption(){
+  var c = tc();
   var sr = selRow();
   var lines = LIST.map(function(r){
     var isSel = r.c === sel;
     return {
       name: r.n, type: 'line', data: r.v, symbol: 'none', smooth: 0.35,
       silent: !isSel,
-      lineStyle: { color: isSel ? BLUE : CTX, width: isSel ? 2.2 : 1, opacity: isSel ? 1 : 0.8 },
-      itemStyle: { color: isSel ? BLUE : CTX },
+      lineStyle: { color: isSel ? c.blue : c.ctx, width: isSel ? 2.2 : 1, opacity: isSel ? 1 : 0.8 },
+      itemStyle: { color: isSel ? c.blue : c.ctx },
       z: isSel ? 10 : 1
     };
   });
   lines.push({
     name: '中位数', type: 'line', data: MEDIANS.map(function(v){ return v == null ? null : Math.round(v * 100) / 100; }),
     symbol: 'none', smooth: 0.35, silent: true, z: 2,
-    lineStyle: { color: MED, width: 1.2, type: 'dashed' }
+    lineStyle: { color: c.med, width: 1.2, type: 'dashed' }
   });
   /* 所选国家生育率曲线（右轴） */
   lines.push({
     name: '生育率', type: 'line', yAxisIndex: 1, data: sr.f,
     symbol: 'none', smooth: 0.35, silent: true, z: 8,
-    lineStyle: { color: INK, width: 1.8 }
+    lineStyle: { color: c.ink, width: 1.8 }
   });
   var fa = fertAxis(sr.f.filter(function(v){ return v != null; }));
   return {
@@ -216,35 +239,38 @@ function trendOption(){
       : { left: 38, right: 32, top: 12, bottom: 22 },
     tooltip: {
       trigger: 'axis',
-      textStyle: { fontSize: 11, fontFamily: FONT },
-      axisPointer: { lineStyle: { color: '#D0D1D2' } },
+      backgroundColor: c.tipBg,
+      borderColor: c.tipBorder,
+      borderWidth: 1,
+      textStyle: { color: c.ink, fontSize: 11, fontFamily: FONT },
+      axisPointer: { lineStyle: { color: c.pointer } },
       formatter: function(ps){
         var i = ps[0].dataIndex;
         var r = selRow();
         var v = r.v[i], med = MEDIANS[i], f = r.f[i];
         return '<b>' + YEARS[i] + '</b><br>' +
-          '<span style="color:' + BLUE + '">■</span> ' + r.n + ' 补贴支出：' + (v == null ? '—' : fmt2(v) + '%') +
-          '<br><span style="color:' + INK + '">■</span> ' + r.n + ' 生育率：' + (f == null ? '—' : fmt2(f)) +
-          '<br><span style="color:#8E8E8E">' + LIST.length + ' 国支出中位数：' + (med == null ? '—' : fmt2(med) + '%') + '</span>';
+          '<span style="color:' + c.blue + '">■</span> ' + r.n + ' 补贴支出：' + (v == null ? '—' : fmt2(v) + '%') +
+          '<br><span style="color:' + c.ink + '">■</span> ' + r.n + ' 生育率：' + (f == null ? '—' : fmt2(f)) +
+          '<br><span style="color:' + c.faint + '">' + LIST.length + ' 国支出中位数：' + (med == null ? '—' : fmt2(med) + '%') + '</span>';
       }
     },
     xAxis: {
       type: 'category', data: YEARS, boundaryGap: false,
-      axisLine: { lineStyle: { color: LINE } }, axisTick: { show: false },
-      axisLabel: { fontFamily: FONT, fontSize: 9.5, color: FAINT, interval: 2 }
+      axisLine: { lineStyle: { color: c.line } }, axisTick: { show: false },
+      axisLabel: { fontFamily: FONT, fontSize: 9.5, color: c.faint, interval: 2 }
     },
     yAxis: [
       {
         type: 'value', min: 0, splitNumber: 4,
-        splitLine: { lineStyle: { color: LINE } },
+        splitLine: { lineStyle: { color: c.line } },
         axisLine: { show: false }, axisTick: { show: false },
-        axisLabel: { fontFamily: FONT, fontSize: 9.5, color: FAINT, formatter: function(v){ return v + '%'; } }
+        axisLabel: { fontFamily: FONT, fontSize: 9.5, color: c.faint, formatter: function(v){ return v + '%'; } }
       },
       {
         type: 'value', min: fa.min, max: fa.max, splitNumber: fa.splitNumber,
         splitLine: { show: false }, axisLine: { show: false }, axisTick: { show: false },
         axisLabel: {
-          fontFamily: FONT, fontSize: 9, color: '#5C5E62', margin: 5,
+          fontFamily: FONT, fontSize: 9, color: c.muted, margin: 5,
           formatter: function(v){ return String(+v.toFixed(2)); }
         }
       }
@@ -356,6 +382,12 @@ window.addEventListener('resize', function(){
   }
   bar.resize();
   trend.resize();
+  alignTCap();
+});
+
+window.addEventListener('da-theme-change', function(){
+  renderBar();
+  trend.setOption(trendOption(), true);
   alignTCap();
 });
 })();

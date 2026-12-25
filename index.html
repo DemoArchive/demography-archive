@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem("da-theme");if(t!=="dark"&&t!=="light")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>人口档案馆</title>
 <meta name="description" content="1963 年，每分钟出生 56 人；2025 年，每分钟出生 15 人。正在缩小的起点。中国出生人口观察：数据、危害、争论与思想实验。">
@@ -947,8 +948,173 @@
     .t-visual.t-fc .fc-grid img{max-height:104px;}
     .t-fc .fc-legend{gap:14px;}
   }
+
+  /* ---------- 钟面 SVG 默认与夜间主题 ---------- */
+  .c-plate{fill:#FFFFFF;stroke:#E8E9EB;}
+  .c-tick.is-lit{stroke:#171A20;}
+  .clock-card.hot .c-tick.is-lit{stroke:#E13D3D;}
+  .c-tick.is-unlit{stroke:#D9DBDE;}
+  #mainAreaGrad stop,#famineGrad stop{stop-color:#171A20;}
+  #redAreaGrad stop{stop-color:#E13D3D;}
+
+  /* ---------- 夜间模式 ---------- */
+  html[data-theme="dark"]{
+    --bg:#0B0B0D;
+    --bg-soft:#161618;
+    --bg-elevated:#1C1C1E;
+    --ink:#F5F5F7;
+    --body-c:#D1D1D6;
+    --muted:#A1A1A6;
+    --faint:#8E8E93;
+    --line:#2C2C2E;
+    --hair:rgba(255,255,255,.10);
+    --accent:#2997FF;
+    --accent-hover:#4CA9FF;
+    --accent-wash:rgba(41,151,255,.16);
+  }
+  html[data-theme="dark"] ::selection{background:rgba(41,151,255,.28);}
+  html[data-theme="dark"] .clock-card{
+    box-shadow:0 2px 6px rgba(0,0,0,.28),0 10px 28px rgba(0,0,0,.38);
+  }
+  @media (hover:hover){
+    html[data-theme="dark"] .clock-card:hover{
+      border-color:rgba(255,255,255,.18);
+      box-shadow:0 4px 12px rgba(0,0,0,.35),0 18px 40px rgba(0,0,0,.50);
+    }
+  }
+  html[data-theme="dark"] .clock-card.hot{
+    --accent:#FF5A5A;
+    background:linear-gradient(180deg,rgba(255,90,90,.14) 0%,#1C1C1E 100%);
+    border-color:rgba(255,90,90,.36);
+    box-shadow:0 2px 8px rgba(255,90,90,.08),0 12px 30px rgba(0,0,0,.42);
+  }
+  @media (hover:hover){
+    html[data-theme="dark"] .clock-card.hot:hover{
+      border-color:rgba(255,90,90,.52);
+      box-shadow:0 4px 14px rgba(255,90,90,.14),0 18px 40px rgba(0,0,0,.52);
+    }
+  }
+  html[data-theme="dark"] .c-head,
+  html[data-theme="dark"] .c-live{border-color:rgba(255,255,255,.08);}
+  html[data-theme="dark"] .c-plate{
+    fill:#141416;stroke:#323236;
+    filter:drop-shadow(0 2px 6px rgba(0,0,0,.45));
+  }
+  html[data-theme="dark"] .c-tick.is-lit{stroke:#F5F5F7;}
+  html[data-theme="dark"] .clock-card.hot .c-tick.is-lit{stroke:#FF5A5A;}
+  html[data-theme="dark"] .c-tick.is-unlit{stroke:#333338;}
+  html[data-theme="dark"] .p-arm,
+  html[data-theme="dark"] .p-trail{
+    background:linear-gradient(to bottom,#787A82,#D8D9DE 78%);
+  }
+  html[data-theme="dark"] .p-arm::after,
+  html[data-theme="dark"] .p-trail::after{
+    background:radial-gradient(circle at 36% 30%,#F5F5F7 0,#B8BAC2 48%,#6E7078 100%);
+    box-shadow:0 3px 8px rgba(0,0,0,.45);
+  }
+  html[data-theme="dark"] .clock-card.hot .p-arm,
+  html[data-theme="dark"] .clock-card.hot .p-trail{
+    background:linear-gradient(to bottom,#FF8888,#FF5A5A 78%);
+  }
+  html[data-theme="dark"] .clock-card.hot .p-arm::after,
+  html[data-theme="dark"] .clock-card.hot .p-trail::after{
+    background:radial-gradient(circle at 36% 30%,#FFB0B0 0,#FF5A5A 48%,#C93434 100%);
+    box-shadow:0 3px 9px rgba(255,90,90,.35);
+  }
+  html[data-theme="dark"] .c-bar i{background:linear-gradient(90deg,#8E8E93,#F5F5F7);}
+  html[data-theme="dark"] .clock-card.hot .c-bar i{background:linear-gradient(90deg,#FF8A8A,#FF5A5A);}
+  html[data-theme="dark"] .stat.red .num,
+  html[data-theme="dark"] .stat.red .num small,
+  html[data-theme="dark"] .readout.peak .r-val b{color:#FF5A5A;}
+  html[data-theme="dark"] .readout.peak .r-tag{background:rgba(255,90,90,.16);color:#FF7474;}
+  html[data-theme="dark"] .step-inner::after{background:var(--bg);border-color:#48484D;}
+  html[data-theme="dark"] .step-inner.tl-now::after{box-shadow:0 0 0 4px rgba(41,151,255,.24);}
+  html[data-theme="dark"] .chart-wrap{
+    background:#161618;
+    border-color:var(--hair);
+    box-shadow:0 2px 10px rgba(0,0,0,.32),0 14px 36px rgba(0,0,0,.46);
+  }
+  html[data-theme="dark"] .chart-head,
+  html[data-theme="dark"] .chart-foot{border-color:#262629;}
+  html[data-theme="dark"] .ax,
+  html[data-theme="dark"] .ax-base{stroke:#3A3A3E;}
+  html[data-theme="dark"] .grid{stroke:#262629;}
+  html[data-theme="dark"] .ax-label,
+  html[data-theme="dark"] .x-label{fill:#8E8E93;}
+  html[data-theme="dark"] .red-line{stroke:#FF5A5A;}
+  html[data-theme="dark"] #mainAreaGrad stop,
+  html[data-theme="dark"] #famineGrad stop{stop-color:#F5F5F7;}
+  html[data-theme="dark"] #redAreaGrad stop{stop-color:#FF5A5A;}
+  html[data-theme="dark"] .anno .a-stem{stroke:#525258;}
+  html[data-theme="dark"] .anno .a-dot{fill:#161618;stroke:var(--ink);}
+  html[data-theme="dark"] .anno .a-txt,
+  html[data-theme="dark"] .anno .a-sub{stroke:#161618;}
+  html[data-theme="dark"] .anno.red .a-stem{stroke:rgba(255,90,90,.55);}
+  html[data-theme="dark"] .anno.red .a-dot{fill:#FF5A5A;stroke:#161618;}
+  html[data-theme="dark"] .anno.red .a-txt,
+  html[data-theme="dark"] .anno.red .a-sub{fill:#FF6B6B;}
+  html[data-theme="dark"] .event .e-line{stroke:#48484E;}
+  html[data-theme="dark"] .event .e-pill{fill:#242428;stroke:#38383E;}
+  html[data-theme="dark"] .event.ev-red .e-line{stroke:rgba(255,90,90,.42);}
+  html[data-theme="dark"] .event.ev-red .e-pill{fill:rgba(255,90,90,.16);stroke:rgba(255,90,90,.32);}
+  html[data-theme="dark"] .event.ev-red .e-txt{fill:#FF7A7A;}
+  html[data-theme="dark"] .hover-guide{stroke:rgba(245,245,247,.28);}
+  html[data-theme="dark"] .tiles{
+    --apple-ink:#F5F5F7;
+    --apple-sub:#A1A1A6;
+    --apple-hair:rgba(255,255,255,.09);
+    --apple-blue:#2997FF;
+    --apple-blue-hover:#4CA9FF;
+    background:#121214;
+  }
+  html[data-theme="dark"] .tile{
+    --tile-bg:#1C1C1E;
+    border-color:rgba(255,255,255,.09);
+    box-shadow:0 2px 6px rgba(0,0,0,.28),0 8px 24px rgba(0,0,0,.38);
+  }
+  @media (hover:hover){
+    html[data-theme="dark"] .tile:hover{
+      border-color:rgba(255,255,255,.18);
+      box-shadow:0 6px 16px rgba(0,0,0,.38),0 20px 44px rgba(0,0,0,.55);
+    }
+  }
+  html[data-theme="dark"] .tile-grid .t-visual > img:not(.ava),
+  html[data-theme="dark"] .t-visual.t-fc .fc-grid img,
+  html[data-theme="dark"] .tile-grid .t-visual.t-expv .exp-im img{
+    filter:invert(.89) hue-rotate(180deg);
+  }
+  @media (hover:hover){
+    html[data-theme="dark"] .tile-grid .tile:hover .t-visual > img:not(.ava){
+      filter:invert(.89) hue-rotate(180deg);
+    }
+  }
+  html[data-theme="dark"] .tile-lead .lc-track::before{
+    background:linear-gradient(90deg,#FF5A5A 0%,#F5F5F7 34%,#8E8E93 68%,#3A3A3E 100%);
+  }
+  html[data-theme="dark"] .tile-lead .lc-dot{background:#1C1C1E;border-color:#636366;}
+  html[data-theme="dark"] .tile-lead .lc-step.is-hot .lc-dot{background:#FF5A5A;border-color:#FF5A5A;box-shadow:0 0 0 4px rgba(255,90,90,.22);}
+  html[data-theme="dark"] .tile-lead .lc-step.is-hot .lc-time,
+  html[data-theme="dark"] .tile-lead .lc-step.is-hot .lc-num,
+  html[data-theme="dark"] .tile-lead .lc-step.is-hot .lc-num small{color:#FF5A5A;}
+  html[data-theme="dark"] .t-fc .fc-legend .mid .sw{background:#5B8BFF;}
+  html[data-theme="dark"] .t-fc .fc-legend .low .sw{background:#FF5A5A;}
+  @media (hover:hover){
+    html[data-theme="dark"] .tile:hover .t-debates li:hover{background:rgba(255,255,255,.07);}
+  }
+  html[data-theme="dark"] .t-avatars img.ava{
+    border-color:#1C1C1E;background:#1C1C1E;
+    box-shadow:0 6px 18px rgba(0,0,0,.45);
+  }
+  html[data-theme="dark"] .t-avatars .ava-names{color:#8E8E93;}
+  @media (max-width:960px){
+    html[data-theme="dark"] .stage{background:var(--bg);}
+    html[data-theme="dark"] .stage::after{background:linear-gradient(#0B0B0D,rgba(11,11,13,0));}
+    html[data-theme="dark"] .tile-lead .lc-axis::before{background:#3A3A3E;}
+    html[data-theme="dark"] .tile-lead .lc-step:first-child .lc-axis::before{background:linear-gradient(180deg,#FF5A5A,#F5F5F7);}
+    html[data-theme="dark"] .tile-lead .lc-step:nth-child(2) .lc-axis::before{background:linear-gradient(180deg,#F5F5F7,#636366);}
+  }
 </style>
-  <link rel="stylesheet" href="nav.css?v=68">
+  <link rel="stylesheet" href="nav.css?v=69">
 <script>(function(d){if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("ap-preload");setTimeout(function(){d.classList.remove("ap-preload");},4000);})(document.documentElement);</script>
 </head>
 <body>
@@ -1588,13 +1754,11 @@
 /* 白色钟面 + 60 格刻度环：亮起的格数 = 该年平均每分钟出生人数，仅 0/3/6/9 点为主刻度 */
 var NS = 'http://www.w3.org/2000/svg';
 var C = 130, R2 = 120;
-function makeDial(svg, lit, color){
+function makeDial(svg, lit){
   var disc = document.createElementNS(NS, 'circle');
   disc.setAttribute('cx', C);
   disc.setAttribute('cy', C);
   disc.setAttribute('r', '127');
-  disc.setAttribute('fill', '#FFFFFF');
-  disc.setAttribute('stroke', '#E8E9EB');
   disc.setAttribute('stroke-width', '1');
   disc.setAttribute('class', 'c-plate');
   svg.appendChild(disc);
@@ -1607,17 +1771,16 @@ function makeDial(svg, lit, color){
     line.setAttribute('y1', (C + R1 * Math.sin(a)).toFixed(2));
     line.setAttribute('x2', (C + R2 * Math.cos(a)).toFixed(2));
     line.setAttribute('y2', (C + R2 * Math.sin(a)).toFixed(2));
-    line.setAttribute('stroke', i < lit ? color : '#D9DBDE');
+    line.setAttribute('class', 'c-tick ' + (i < lit ? 'is-lit' : 'is-unlit'));
     line.setAttribute('stroke-width', major ? '6.2' : '4.6');
     line.setAttribute('stroke-linecap', 'round');
     svg.appendChild(line);
   }
 }
-var INK = '#171A20', ACCENT = '#E13D3D';
 var cards = Array.prototype.slice.call(document.querySelectorAll('.clock-card'));
 cards.forEach(function(card){
   var num = card.querySelector('.c-num').textContent;
-  makeDial(card.querySelector('.c-dial svg'), parseInt(num, 10), card.classList.contains('hot') ? ACCENT : INK);
+  makeDial(card.querySelector('.c-dial svg'), parseInt(num, 10));
 });
 
 /* ==================== 实时计数 + 出生闪烁 ==================== */
@@ -1879,8 +2042,13 @@ function render(reveal){
   headHalo.setAttribute('cx',hx);
   headHalo.setAttribute('cy',hy);
   headG.setAttribute('opacity',1);
-  headDot.setAttribute('fill',isRed?'#E13D3D':'#171A20');
-  headHalo.setAttribute('stroke',isRed?'#E13D3D':'#171A20');
+  var dark=document.documentElement.getAttribute('data-theme')==='dark';
+  var dotStroke=dark?'#161618':'#FFFFFF';
+  var dotFill=isRed?(dark?'#FF5A5A':'#E13D3D'):(dark?'#F5F5F7':'#171A20');
+  headDot.setAttribute('fill',dotFill);
+  headDot.setAttribute('stroke',dotStroke);
+  headHalo.setAttribute('stroke',dotFill);
+  hoverDot.setAttribute('stroke',dotStroke);
   if(!hovering) updateReadout(reveal,v);
 }
 var ANNO_ALL=['a1954','a1961','a1963','a1979','a1987','a1600','a2016','a2025'];
@@ -2055,7 +2223,9 @@ SVG_EL.addEventListener('mousemove',function(ev){
   hoverGuide.setAttribute('x2',hx.toFixed(1));
   hoverDot.setAttribute('cx',hx.toFixed(1));
   hoverDot.setAttribute('cy',hy.toFixed(1));
-  hoverDot.setAttribute('fill',yr>=2016?'#E13D3D':'#171A20');
+  var darkHover=document.documentElement.getAttribute('data-theme')==='dark';
+  hoverDot.setAttribute('fill',yr>=2016?(darkHover?'#FF5A5A':'#E13D3D'):(darkHover?'#F5F5F7':'#171A20'));
+  hoverDot.setAttribute('stroke',darkHover?'#161618':'#FFFFFF');
   hoverG.setAttribute('opacity',1);
   updateReadout(yr,val);
 });
@@ -2126,6 +2296,7 @@ steps.forEach(function(s){ io.observe(s); });
 
 render(YEAR0);
 layoutAnnos();
+window.addEventListener('da-theme-change',function(){ render(current.reveal); });
 })();
 </script>
 
@@ -2226,6 +2397,6 @@ window.addEventListener('resize', onScroll);
 onScroll();
 })();
 </script>
-  <script src="nav.js?v=54"></script>
+  <script src="nav.js?v=55"></script>
 </body>
 </html>

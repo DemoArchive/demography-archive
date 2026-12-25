@@ -1695,3 +1695,105 @@
     if (pop && pop.classList.contains("is-open")) positionShare();
   }, { passive: true });
 })();
+
+/* ============================================================
+   全站浅色 / 夜间模式切换（持久化至 localStorage，未设置时跟随系统）
+   ============================================================ */
+(function () {
+  "use strict";
+  var STORAGE_KEY = "da-theme";
+  var de = document.documentElement;
+  var mqDark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+  function readSaved() {
+    try {
+      var v = localStorage.getItem(STORAGE_KEY);
+      return (v === "dark" || v === "light") ? v : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function saveTheme(t) {
+    try { localStorage.setItem(STORAGE_KEY, t); } catch (e) {}
+  }
+  function systemTheme() {
+    return (mqDark && mqDark.matches) ? "dark" : "light";
+  }
+  function currentTheme() {
+    var attr = de.getAttribute("data-theme");
+    if (attr === "dark" || attr === "light") return attr;
+    return readSaved() || systemTheme();
+  }
+
+  var moonIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  var sunIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/></svg>';
+
+  var themeBtn = null;
+  function syncButton(t) {
+    if (!themeBtn) return;
+    var dark = t === "dark";
+    themeBtn.innerHTML = dark ? sunIcon : moonIcon;
+    themeBtn.setAttribute("aria-label", dark ? "切换浅色模式" : "切换夜间模式");
+    themeBtn.setAttribute("title", dark ? "切换浅色模式" : "切换夜间模式");
+    themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
+  }
+
+  function applyTheme(t, persist) {
+    var next = t === "dark" ? "dark" : "light";
+    var changed = de.getAttribute("data-theme") !== next;
+    de.setAttribute("data-theme", next);
+    if (persist) saveTheme(next);
+    syncButton(next);
+    if (changed) {
+      try {
+        window.dispatchEvent(new CustomEvent("da-theme-change", { detail: { theme: next, dark: next === "dark" } }));
+      } catch (e) {}
+    }
+  }
+
+  /* 暴露统一主题接口，供各页图表/SVG 在切换时重绘 */
+  window.__daTheme = {
+    get: currentTheme,
+    isDark: function () { return currentTheme() === "dark"; },
+    set: function (t) { applyTheme(t, true); },
+    toggle: function () { applyTheme(currentTheme() === "dark" ? "light" : "dark", true); }
+  };
+
+  /* 注入顶栏夜间模式按钮（位于分享按钮右侧、汉堡按钮左侧） */
+  var navInner = document.querySelector(".nav-inner");
+  if (navInner) {
+    themeBtn = document.createElement("button");
+    themeBtn.type = "button";
+    themeBtn.className = "nav-theme";
+    themeBtn.addEventListener("click", function () {
+      window.__daTheme.toggle();
+    });
+    var navShare = navInner.querySelector(".nav-share");
+    var navGithub = navInner.querySelector(".nav-github");
+    var navBurger = navInner.querySelector(".nav-burger");
+    if (navShare && navShare.parentNode === navInner) navInner.insertBefore(themeBtn, navShare.nextSibling);
+    else if (navGithub && navGithub.parentNode === navInner) navInner.insertBefore(themeBtn, navGithub.nextSibling);
+    else if (navBurger) navInner.insertBefore(themeBtn, navBurger);
+    else navInner.appendChild(themeBtn);
+  }
+
+  /* 确保当前主题已写入 data-theme 并同步按钮图标 */
+  applyTheme(currentTheme(), false);
+
+  /* 未手动锁定主题时，跟随系统浅色/深色自动切换 */
+  if (mqDark) {
+    var onMqChange = function (e) {
+      if (readSaved()) return;
+      applyTheme(e.matches ? "dark" : "light", false);
+    };
+    if (mqDark.addEventListener) mqDark.addEventListener("change", onMqChange);
+    else if (mqDark.addListener) mqDark.addListener(onMqChange);
+  }
+
+  /* 跨标签页同步主题 */
+  window.addEventListener("storage", function (e) {
+    if (e.key !== STORAGE_KEY) return;
+    var next = (e.newValue === "dark" || e.newValue === "light") ? e.newValue : systemTheme();
+    applyTheme(next, false);
+  });
+})();

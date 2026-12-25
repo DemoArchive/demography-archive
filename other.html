@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem("da-theme");if(t!=="dark"&&t!=="light")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>概念解释与关于本站 - 人口档案馆</title>
 <meta name="description" content="人口数据常用概念解释（总人口、出生人口、出生率、（总和）生育率、世代更替水平等），以及关于本网站的立场说明、数据来源致谢与联系方式。">
@@ -263,8 +264,22 @@
     .ack-tail{padding-left:30px;}
     .contact-card{grid-template-columns:1fr;gap:15px;padding:18px 20px;}
   }
+
+  /* ---------- 夜间模式 ---------- */
+  html[data-theme="dark"]{
+    --bg:#0B0B0D; --bg-soft:#161618; --bg-elevated:#161618; --ink:#F5F5F7; --body-c:#D1D1D6;
+    --muted:#A1A1A6; --faint:#8E8E93; --line:#2C2C2E; --hair:rgba(255,255,255,.10); --accent:#2997FF; --accent-wash:rgba(41,151,255,.16);
+  }
+  html[data-theme="dark"] ::selection{background:rgba(41,151,255,.28);}
+  html[data-theme="dark"] .toc{background:var(--bg-elevated);border-color:var(--hair);}
+  html[data-theme="dark"] .toc-t{border-bottom-color:var(--hair);}
+  html[data-theme="dark"] .toc a:hover{background:rgba(255,255,255,.06);}
+  html[data-theme="dark"] .toc a.on,
+  html[data-theme="dark"] .toc a.grp.on{background:rgba(255,255,255,.08);}
+  html[data-theme="dark"] .ack-list{background:var(--bg-elevated);border-color:var(--line);box-shadow:0 2px 10px rgba(0,0,0,.3);}
+  html[data-theme="dark"] .ack-list > * + *{border-top-color:var(--line);}
 </style>
-  <link rel="stylesheet" href="nav.css?v=68">
+  <link rel="stylesheet" href="nav.css?v=69">
 <script>(function(d){if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("ap-preload");setTimeout(function(){d.classList.remove("ap-preload");},4000);})(document.documentElement);</script>
 </head>
 <body>
@@ -630,6 +645,6 @@
   update();
 })();
 </script>
-  <script src="nav.js?v=54"></script>
+  <script src="nav.js?v=55"></script>
 </body>
 </html>

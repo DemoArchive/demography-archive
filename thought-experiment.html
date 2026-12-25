@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem("da-theme");if(t!=="dark"&&t!=="light")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>思想实验 - 人口档案馆</title>
 <meta name="description" content="三场关于人口与文明演化的思想实验：《核武器、毒品与避孕套》、《少子化的囚徒困境》与《博士与母亲》。一个个看似微小的个人选择，在时间的长河中不断累积，最终汇聚成改变整个社会的力量。">
@@ -296,8 +297,32 @@
     .article{padding-left:22px;padding-right:4px;}
     footer .foot-inner{padding:0 20px;}
   }
+
+  /* ---------- 夜间模式 ---------- */
+  html[data-theme="dark"]{
+    --bg:#0B0B0D; --bg-soft:#161618; --bg-elevated:#161618; --ink:#F5F5F7; --body-c:#D1D1D6;
+    --muted:#A1A1A6; --faint:#8E8E93; --line:#2C2C2E; --hair:rgba(255,255,255,.10); --accent:#2997FF; --accent-wash:rgba(41,151,255,.16);
+  }
+  html[data-theme="dark"] ::selection{background:rgba(41,151,255,.28);}
+  html[data-theme="dark"] .toc{background:var(--bg-elevated);border-color:var(--hair);}
+  html[data-theme="dark"] .toc-t{border-bottom-color:var(--hair);}
+  html[data-theme="dark"] .toc a:hover{background:rgba(255,255,255,.06);}
+  html[data-theme="dark"] .toc a.on{background:rgba(255,255,255,.08);}
+  html[data-theme="dark"] .figure{
+    background:#1C1C1E;border-color:var(--line);
+    box-shadow:0 4px 18px rgba(0,0,0,.35);
+  }
+  html[data-theme="dark"] .figure img{
+    filter:invert(.89) hue-rotate(180deg);
+    border-radius:6px;
+  }
+  html[data-theme="dark"] .figure figcaption{border-top-color:var(--line);}
+  html[data-theme="dark"] .exp-title::after,
+  html[data-theme="dark"] .sec-t::after{background:var(--bg);border-color:#48484D;}
+  html[data-theme="dark"] .exp-title.tl-now::after,
+  html[data-theme="dark"] .sec-t.tl-now::after{box-shadow:0 0 0 4px rgba(41,151,255,.24);}
 </style>
-  <link rel="stylesheet" href="nav.css?v=68">
+  <link rel="stylesheet" href="nav.css?v=69">
 <script>(function(d){if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("ap-preload");setTimeout(function(){d.classList.remove("ap-preload");},4000);})(document.documentElement);</script>
 </head>
 <body>
@@ -779,6 +804,6 @@
   update();
 })();
 </script>
-  <script src="nav.js?v=54"></script>
+  <script src="nav.js?v=55"></script>
 </body>
 </html>

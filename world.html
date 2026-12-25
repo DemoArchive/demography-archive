@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem("da-theme");if(t!=="dark"&&t!=="light")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>各国生育率与生育支持 - 人口档案馆</title>
 <meta name="description" content="世界各国生育率地图（1960~2024 年历年变化与数据表），以及经济合作与发展组织（OECD）口径下各国生育补贴支出（家庭福利公共支出占 GDP 的百分比）排名与历年走势。数据来自世界银行 World Development Indicators 与 OECD Data。">
@@ -94,8 +95,8 @@
   de.style.visibility = "hidden";
 })();
 </script>
-<link rel="stylesheet" href="world/world.css?v=14">
-<link rel="stylesheet" href="nav.css?v=68">
+<link rel="stylesheet" href="world/world.css?v=16">
+<link rel="stylesheet" href="nav.css?v=69">
 <script>(function(d){if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("ap-preload");setTimeout(function(){d.classList.remove("ap-preload");},4000);})(document.documentElement);</script>
 </head>
 <body>
@@ -381,7 +382,7 @@
         <span class="bar-cap" id="sp-barCap">—</span>
       </div>
       <div id="sp-barChart" role="img" aria-label="各国生育补贴支出排名条形图（黑色细条为生育率）"></div>
-      <div class="bar-tip">横条：家庭公共支出占 GDP 的百分比（上轴），黑色细条：生育率（下轴，0–4）；点击任意国家，查看其 2010~2023 年走势。</div>
+      <div class="bar-tip">横条：家庭公共支出占 GDP 的百分比（上轴），<span class="mode-l">黑</span><span class="mode-d">白</span>色细条：生育率（下轴，0–4）；点击任意国家，查看其 2010~2023 年走势。</div>
     </div>
 
     <aside class="side">
@@ -398,7 +399,7 @@
       <div class="p-delta" id="sp-pDelta">—</div>
 
       <div id="sp-trendChart" role="img" aria-label="所选国家历年支出与生育率走势折线图"></div>
-      <div class="t-cap"><span class="lg">实线：所选国家支出（左轴），黑线：生育率（右轴）</span><br><span class="lg">灰线：其余国家，灰虚线：36 国中位数</span></div>
+      <div class="t-cap"><span class="lg">实线：所选国家支出（左轴），<span class="mode-l">黑</span><span class="mode-d">白</span>线：生育率（右轴）</span><br><span class="lg">灰线：其余国家，灰虚线：36 国中位数</span></div>
     </aside>
   </div>
 
@@ -438,8 +439,8 @@
 <script src="world/world-geo.js?v=3"></script>
 <script src="world/tfr-data.js"></script>
 <script src="world/spending-data.js?v=2"></script>
-<script src="world/app.js?v=16"></script>
-<script src="world/app-spending.js?v=2"></script>
-  <script src="nav.js?v=54"></script>
+<script src="world/app.js?v=17"></script>
+<script src="world/app-spending.js?v=3"></script>
+  <script src="nav.js?v=55"></script>
 </body>
 </html>

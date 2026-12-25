@@ -20,12 +20,14 @@
 }
 html{
   overflow-y:scroll;
-  /* 本站只有浅色主题：显式声明 only light，避免 Chrome/Edge 移动端
-     在系统深色模式下强制反色（SVG 图表/白底钟面不会跟随反色而文字会，
-     导致文字与图形消失）。 */
-  color-scheme:only light;
+  /* 支持浅色/夜间双主题：根据 data-theme 显式声明 color-scheme，
+     让浏览器原生控件（滚动条、下拉框等）与站点主题一致，同时避免移动端强制反色。 */
+  color-scheme:light;
   /* --nav-h 由 nav.js 写入 = 顶栏高度，供固定定位的面板贴住顶栏下缘。 */
   --nav-h:60px;
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
 }
 @media (max-width:960px){html{--nav-h:54px;}}
 .nav{
@@ -65,7 +67,7 @@ html{
 /* 按压反馈（Apple 同款）：去掉浏览器默认的蓝色/灰色点击高亮，按下时铺一层
    浅灰底色、松手即退；桌面鼠标同样适用。 */
 .nav a,.nav-burger{-webkit-tap-highlight-color:transparent;}
-.brand:active,.nav-links > a:active,.nav-drop > a:active,.nav-burger:active,.nav-github:active,.nav-share:active{background:#F0F0F0;}
+.brand:active,.nav-links > a:active,.nav-drop > a:active,.nav-burger:active,.nav-github:active,.nav-share:active,.nav-theme:active{background:#F0F0F0;}
 .nav-links > a.here,.nav-drop > a.here{background:#F4F4F4;color:#171A20;}
 /* —— 悬停面板（Apple 官网风格：满幅磨砂浮层 + 栏目专属内容 + 展开动画）——
    关键约束：带 backdrop-filter 的元素会成为「背景根」，其子树内的 backdrop-filter
@@ -372,18 +374,20 @@ html{
 .tl-shell .tl-swap .tp-anim{animation:none;opacity:1;transform:none;}
 @keyframes tp-swap-in{from{opacity:0}to{opacity:1}}
 
-/* —— 分享本页按钮 & GitHub 开源入口（桌面最右端；窄屏位于汉堡按钮左侧） —— */
+/* —— 分享本页按钮、夜间模式切换 & GitHub 开源入口（桌面最右端；窄屏位于汉堡按钮左侧） —— */
 .nav-share,
+.nav-theme,
 .nav-github{
   flex:none;display:inline-flex;align-items:center;justify-content:center;
   width:34px;height:34px;margin-left:4px;border-radius:50%;
   color:#171A20;text-decoration:none;background:transparent;border:none;padding:0;cursor:pointer;
   transition:background-color .33s,color .33s;
+  -webkit-tap-highlight-color:transparent;
 }
-@media (hover:hover){.nav-share:hover,.nav-github:hover{background:#F4F4F4;}}
-.nav-share:focus-visible,.nav-github:focus-visible{outline:2px solid #3E6AE1;outline-offset:2px;}
+@media (hover:hover){.nav-share:hover,.nav-theme:hover,.nav-github:hover{background:#F4F4F4;}}
+.nav-share:focus-visible,.nav-theme:focus-visible,.nav-github:focus-visible{outline:2px solid #3E6AE1;outline-offset:2px;}
 .nav-share[aria-expanded="true"]{background:#F0F0F0;}
-.nav-share svg{width:18px;height:18px;display:block;}
+.nav-share svg,.nav-theme svg{width:18px;height:18px;display:block;}
 .nav-github svg{width:20px;height:20px;display:block;fill:currentColor;}
 
 /* —— 汉堡按钮（窄屏显示，桌面隐藏） —— */
@@ -407,35 +411,40 @@ body.nav-open .nav-burger span:nth-child(3){transform:translateY(-7px) rotate(-4
   .nav-links{gap:4px;margin-left:auto;}
   .nav-links > a,.nav-drop > a{padding:0 8px;}
   .nav-github{margin-left:0;}
-  .nav-share{margin-left:-4px;}
+  .nav-share,.nav-theme{margin-left:-4px;}
 }
 @media (min-width:1241px){
-  /* 左侧品牌图标左缘对齐内容左缘（32px）；1241~1320px 保持图标收在栏内不顶出视口 */
+  /* 左侧品牌图标左缘对齐内容左缘（32px）；1241~1440px 保持三枚工具图标收在栏内不顶出视口 */
   .brand{margin-left:.75px;}
   .nav-github{margin-left:-4px;}
-  .nav-share{margin-left:-12px;margin-right:0;}
+  .nav-share,.nav-theme{margin-left:-12px;margin-right:0;}
 }
 @media (min-width:1321px){
-  .nav-links > a,.nav-drop > a{padding:0 12px;}
-  /* 「其他」文字右缘对齐内容右缘（X - 32），GitHub 图标在其右侧留出充裕间距，分享图标置于 GitHub 右侧 */
-  .nav-github{margin-left:-12px;margin-right:0;}
-  .nav-share{margin-left:-12px;margin-right:-80px;}
+  .nav-links > a,.nav-drop > a{padding:0 11px;}
+  .nav-github{margin-left:-10px;margin-right:0;}
+  .nav-share,.nav-theme{margin-left:-12px;margin-right:0;}
 }
 @media (min-width:1441px){
   .brand{margin-left:1.5px;}
   .brand svg{width:28px;height:28px;}
   .nav-links{gap:clamp(4px,5vw - 70px,32px);}
-  .nav-links > a,.nav-drop > a{font-size:clamp(16px,.9vw,17.5px);}
+  .nav-links > a,.nav-drop > a{font-size:clamp(16px,.9vw,17.5px);padding:0 12px;}
+  /* 「其他」文字右缘对齐内容右缘，三枚工具图标（GitHub / 分享 / 夜间模式）整体向内容栏右侧外探 */
+  .nav-github{margin-left:-12px;margin-right:0;}
+  .nav-share{margin-left:-12px;margin-right:0;}
+  .nav-theme{margin-left:-12px;margin-right:-114px;}
 }
 @media (min-width:1600px){
   .nav-links > a,.nav-drop > a{padding:0 14px;}
   .nav-github{margin-left:-14px;}
-  .nav-share{margin-left:-12px;margin-right:-80px;}
+  .nav-share{margin-left:-12px;margin-right:0;}
+  .nav-theme{margin-left:-12px;margin-right:-114px;}
 }
 @media (min-width:1800px){
   .nav-links > a,.nav-drop > a{padding:0 16px;}
   .nav-github{margin-left:-16px;}
-  .nav-share{margin-left:-12px;margin-right:-80px;}
+  .nav-share{margin-left:-12px;margin-right:0;}
+  .nav-theme{margin-left:-12px;margin-right:-114px;}
 }
 @media (max-width:1320px){
   .nav-links > a,.nav-drop > a{font-size:15px;}
@@ -459,7 +468,7 @@ body.nav-open .nav-burger span:nth-child(3){transform:translateY(-7px) rotate(-4
   .menu.tl-panel{display:none;}
   .nav-burger{display:flex;}
   .nav-github{margin-left:auto;}
-  .nav-share{margin-left:2px;}
+  .nav-share,.nav-theme{margin-left:2px;}
   .brand{margin-left:8px;}
   .brand svg{width:24px;height:24px;}
   .nav-links{gap:2px;padding:0;border-radius:0;background:transparent;}
@@ -536,7 +545,7 @@ body.nav-open .nav-burger span:nth-child(3){transform:translateY(-7px) rotate(-4
   .nav-inner{padding:0 8px;gap:6px;}
   .brand{width:32px;height:32px;margin-left:4px;}
   .brand svg{width:22px;height:22px;}
-  .nav-share,.nav-github{width:30px;height:30px;margin-left:2px;}
+  .nav-share,.nav-theme,.nav-github{width:30px;height:30px;margin-left:2px;}
   .nav-github{margin-left:auto;}
   .nav-burger{margin-left:2px;}
   .nav-links > a,.nav-drop > a{font-size:11.5px;padding:0 6px;}
@@ -836,4 +845,245 @@ sup:has(.fn-ref),
 }
 .share-btn.is-native{
   grid-column:1 / -1;
+}
+
+/* ============================================================
+   夜间模式（html[data-theme="dark"] · Apple 深色视觉规范）
+   ============================================================ */
+html[data-theme="dark"] .da-loader{
+  background:#0B0B0D !important;
+}
+html[data-theme="dark"] .da-loader .ld-spin i{
+  background:#F5F5F7 !important;
+}
+html[data-theme="dark"] .da-loader .ld-brand{
+  color:#8E8E93 !important;
+}
+html[data-theme="dark"] .nav{
+  background:rgba(14,14,17,.80);
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+html[data-theme="dark"] .brand svg path:first-child{
+  stroke:#F5F5F7;
+}
+html[data-theme="dark"] .brand svg path:nth-child(2){
+  stroke:#2997FF;
+}
+html[data-theme="dark"] .brand svg circle{
+  fill:#FF5A5A;
+}
+html[data-theme="dark"] .nav-links > a,
+html[data-theme="dark"] .nav-drop > a{
+  color:#F5F5F7;
+}
+@media (hover:hover){
+  html[data-theme="dark"] .brand:hover,
+  html[data-theme="dark"] .nav-links > a:hover,
+  html[data-theme="dark"] .nav-drop > a:hover,
+  html[data-theme="dark"] .nav-share:hover,
+  html[data-theme="dark"] .nav-theme:hover,
+  html[data-theme="dark"] .nav-github:hover,
+  html[data-theme="dark"] .nav-burger:hover{
+    background:rgba(255,255,255,.10);
+  }
+}
+html[data-theme="dark"] .brand:active,
+html[data-theme="dark"] .nav-links > a:active,
+html[data-theme="dark"] .nav-drop > a:active,
+html[data-theme="dark"] .nav-burger:active,
+html[data-theme="dark"] .nav-github:active,
+html[data-theme="dark"] .nav-share:active,
+html[data-theme="dark"] .nav-theme:active,
+html[data-theme="dark"] .nav-share[aria-expanded="true"]{
+  background:rgba(255,255,255,.14);
+}
+html[data-theme="dark"] .nav-links > a.here,
+html[data-theme="dark"] .nav-drop > a.here{
+  background:rgba(255,255,255,.11);
+  color:#FFFFFF;
+}
+html[data-theme="dark"] .nav-share,
+html[data-theme="dark"] .nav-theme,
+html[data-theme="dark"] .nav-github{
+  color:#F5F5F7;
+}
+html[data-theme="dark"] .nav-burger span{
+  background:#F5F5F7;
+}
+html[data-theme="dark"] .brand:focus-visible,
+html[data-theme="dark"] .nav-share:focus-visible,
+html[data-theme="dark"] .nav-theme:focus-visible,
+html[data-theme="dark"] .nav-github:focus-visible,
+html[data-theme="dark"] .nav-burger:focus-visible{
+  outline-color:#2997FF;
+}
+
+/* —— 桌面悬停面板（磨砂深色） —— */
+html[data-theme="dark"] .menu{
+  background:rgba(24,24,27,.86);
+  border-bottom-color:rgba(255,255,255,.10);
+  box-shadow:0 20px 48px rgba(0,0,0,.55);
+}
+html[data-theme="dark"] .nav-veil{
+  background:rgba(0,0,0,.52);
+}
+html[data-theme="dark"] .tp-kicker{color:#4DA3FF;}
+html[data-theme="dark"] .tp-lead{color:#F5F5F7;}
+html[data-theme="dark"] .tp-sub,
+html[data-theme="dark"] .tp-head.inline .tp-lead,
+html[data-theme="dark"] .tp-q .q,
+html[data-theme="dark"] .tp-person .c,
+html[data-theme="dark"] .tp-group-h,
+html[data-theme="dark"] .tp-note{
+  color:#A1A1A6;
+}
+html[data-theme="dark"] .tp-row,
+html[data-theme="dark"] .tp-person .n,
+html[data-theme="dark"] .tp-card .cap{
+  color:#F5F5F7;
+}
+html[data-theme="dark"] .tp-row:hover{
+  background:rgba(255,255,255,.08);
+  color:#FFFFFF;
+}
+html[data-theme="dark"] .tp-person .ava{
+  background:#2C2C2E;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+}
+html[data-theme="dark"] .tp-person:hover .n,
+html[data-theme="dark"] .tp-card:hover .cap-t,
+html[data-theme="dark"] .tp-card:hover .cap-a{
+  color:#4DA3FF;
+}
+html[data-theme="dark"] .tp-card .im{
+  background:#1C1C1E;
+  border-color:rgba(255,255,255,.10);
+}
+html[data-theme="dark"] .tp-card:hover .im{
+  box-shadow:0 16px 34px rgba(0,0,0,.45);
+  border-color:rgba(255,255,255,.18);
+}
+html[data-theme="dark"] .tp-flat .tp-card .im{
+  background:none;border:none;
+}
+/* 面板中白底/透明深色线图适配深色卡片 */
+html[data-theme="dark"] .tp-card .im img{
+  filter:invert(.89) hue-rotate(180deg);
+}
+html[data-theme="dark"] .tp-card .im img[src*="story-births"]{
+  filter:invert(.92) hue-rotate(180deg);
+}
+html[data-theme="dark"] .tp-btn{
+  color:#4DA3FF;
+  border-color:rgba(255,255,255,.22);
+}
+html[data-theme="dark"] .tp-btn:hover{
+  background:#2997FF;
+  border-color:#2997FF;
+  color:#FFFFFF;
+}
+
+/* —— 窄屏整页汉堡菜单（深色） —— */
+@media (max-width:1080px){
+  html[data-theme="dark"] body.nav-open .nav-links{
+    background:#0B0B0D;
+  }
+  html[data-theme="dark"] body.nav-open .nav-links > a,
+  html[data-theme="dark"] body.nav-open .nav-drop > a{
+    color:#F5F5F7;
+  }
+  html[data-theme="dark"] body.nav-open .nav-links > a:active,
+  html[data-theme="dark"] body.nav-open .nav-drop > a:active{
+    background:#1C1C1E;
+  }
+  html[data-theme="dark"] body.nav-open .nav-links > a.here,
+  html[data-theme="dark"] body.nav-open .nav-drop > a.here{
+    color:#8E8E93;
+  }
+  html[data-theme="dark"] body.nav-open .nav-drop .menu{
+    background:transparent;
+    border:none;
+    box-shadow:none;
+  }
+  html[data-theme="dark"] body.nav-open .menu a{
+    color:#A1A1A6;
+  }
+  html[data-theme="dark"] body.nav-open .menu a:active{
+    background:#1C1C1E;
+    color:#F5F5F7;
+  }
+}
+
+/* —— 角标与注释浮层（深色） —— */
+html[data-theme="dark"] .fn-ref.is-open,
+html[data-theme="dark"] .fn-ref[aria-expanded="true"]{
+  color:#2997FF;
+  background:rgba(41,151,255,.16);
+}
+@media (hover:hover){
+  html[data-theme="dark"] .fn-ref:hover{color:#2997FF;}
+}
+html[data-theme="dark"] .fn-popover{
+  background:rgba(28,28,30,.96);
+  border-color:rgba(255,255,255,.12);
+  box-shadow:0 18px 46px rgba(0,0,0,.55),0 2px 10px rgba(0,0,0,.35);
+  color:#F5F5F7;
+}
+html[data-theme="dark"] .fn-pop-badge{color:#4DA3FF;}
+html[data-theme="dark"] .fn-pop-close{
+  background:rgba(255,255,255,.09);
+  color:#A1A1A6;
+}
+@media (hover:hover){
+  html[data-theme="dark"] .fn-pop-close:hover{background:rgba(255,255,255,.16);color:#F5F5F7;}
+}
+html[data-theme="dark"] .fn-pop-body{color:#D1D1D6;}
+html[data-theme="dark"] .fn-pop-body a{color:#4DA3FF;}
+html[data-theme="dark"] .fn-pop-arrow{background:rgba(28,28,30,.98);}
+html[data-theme="dark"] .fn-popover[data-pos="top"] .fn-pop-arrow{
+  border-right-color:rgba(255,255,255,.12);
+  border-bottom-color:rgba(255,255,255,.12);
+}
+html[data-theme="dark"] .fn-popover[data-pos="bottom"] .fn-pop-arrow{
+  border-left-color:rgba(255,255,255,.12);
+  border-top-color:rgba(255,255,255,.12);
+}
+
+/* —— 分享浮层（深色，二维码框保持白底黑码以便扫码识别） —— */
+html[data-theme="dark"] .share-popover{
+  background:rgba(28,28,30,.96);
+  border-color:rgba(255,255,255,.12);
+  box-shadow:0 20px 52px rgba(0,0,0,.6),0 2px 12px rgba(0,0,0,.35);
+  color:#F5F5F7;
+}
+html[data-theme="dark"] .share-title{color:#F5F5F7;}
+html[data-theme="dark"] .share-close{
+  background:rgba(255,255,255,.09);
+  color:#A1A1A6;
+}
+@media (hover:hover){
+  html[data-theme="dark"] .share-close:hover{background:rgba(255,255,255,.16);color:#F5F5F7;}
+}
+html[data-theme="dark"] .share-qr-box{background:#161618;}
+html[data-theme="dark"] .share-qr-tip{color:#A1A1A6;}
+html[data-theme="dark"] .share-btn{
+  background:#2C2C2E;
+  border-color:rgba(255,255,255,.12);
+  color:#F5F5F7;
+}
+@media (hover:hover){
+  html[data-theme="dark"] .share-btn:hover{background:#3A3A3E;border-color:rgba(255,255,255,.20);}
+}
+html[data-theme="dark"] .share-btn:active{background:#48484D;}
+html[data-theme="dark"] .share-btn.is-primary{
+  background:#F5F5F7;border-color:#F5F5F7;color:#0B0B0D;
+}
+@media (hover:hover){
+  html[data-theme="dark"] .share-btn.is-primary:hover{background:#FFFFFF;border-color:#FFFFFF;}
+}
+html[data-theme="dark"] .share-btn.is-copied{
+  background:#2997FF;border-color:#2997FF;color:#FFFFFF;
+}
+@media (hover:hover){
+  html[data-theme="dark"] .share-btn.is-copied:hover{background:#2997FF;border-color:#2997FF;}
 }

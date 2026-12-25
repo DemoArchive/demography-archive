@@ -42,8 +42,32 @@ var PMIN = 0, PMAX = -Infinity, hasInit = false;
   }
 })();
 
-/* 色带：单一红色系，降幅越大颜色越深 */
-var ramp = ['#FBF0F0','#F6D9D9','#EFB7B7','#E38C8C','#D45F5F','#C12F2F'];
+/* 色带与主题色板：单一红色系，随 html[data-theme="dark"] 动态切换 */
+function isDark(){ return document.documentElement.getAttribute('data-theme') === 'dark'; }
+function T(){
+  var d = isDark();
+  return {
+    dark: d,
+    ramp: d ? ['#2D1B1D','#4D2226','#732B30','#9E353B','#CC4349','#F25C5C']
+            : ['#FBF0F0','#F6D9D9','#EFB7B7','#E38C8C','#D45F5F','#C12F2F'],
+    border:      d ? '#141418' : '#FFFFFF',
+    selBorder:   d ? '#F5F5F7' : '#171A20',
+    noData:      d ? '#202024' : '#F4F4F4',
+    nanhai:      d ? '#732B30' : '#EFB7B7',
+    tipBg:       d ? '#1C1C1E' : '#FFFFFF',
+    tipBorder:   d ? '#3A3A3E' : '#EEEEEE',
+    ink:         d ? '#F5F5F7' : '#171A20',
+    body:        d ? '#D1D1D6' : '#393C41',
+    muted:       d ? '#A1A1A6' : '#5C5E62',
+    faint:       d ? '#8E8E93' : '#8E8E8E',
+    accent:      d ? '#FF5A5A' : '#E13D3D',
+    accentHover: d ? '#FF7878' : '#C12F2F',
+    sparkLine:   d ? '#48484D' : '#D0D1D2',
+    gridLine:    d ? '#2C2C2E' : '#EEEEEE',
+    barBase:     d ? '#3A3A40' : '#D6D8DC',
+    dotBorder:   d ? '#161618' : '#FFFFFF'
+  };
+}
 var GOLD = 'rgba(255,215,0,0.8)';
 function lerpColor(a, b, t){
   var pa = [parseInt(a.substr(1,2),16), parseInt(a.substr(3,2),16), parseInt(a.substr(5,2),16)];
@@ -51,6 +75,7 @@ function lerpColor(a, b, t){
   return 'rgb(' + pa.map(function(x,i){ return Math.round(x + (pb[i]-x)*t); }).join(',') + ')';
 }
 function rampColor(t){
+  var ramp = T().ramp;
   t = Math.max(0, Math.min(1, t));
   var seg = t * (ramp.length - 1);
   var i = Math.min(ramp.length - 2, Math.floor(seg));
@@ -83,12 +108,13 @@ var NANHAI_BOX = {"type":"Feature","properties":{"name":"南海诸岛"},"geometr
 
 function updateLegend(){
   document.getElementById('d-lgBar').style.background =
-    'linear-gradient(90deg,' + ramp.slice().reverse().join(',') + ')';
+    'linear-gradient(90deg,' + T().ramp.slice().reverse().join(',') + ')';
   document.getElementById('d-lgMin').textContent = fmt1(PMIN) + '%';
   document.getElementById('d-lgMax').textContent = fmt1(PMAX) + '%';
 }
 
 function mapOption(){
+  var t = T();
   var data = [];
   var regions = [];
   var mapName = 'china';
@@ -108,19 +134,19 @@ function mapOption(){
       name: name,
       itemStyle: {
         areaColor: c,
-        borderColor: name === selected ? '#171A20' : '#FFFFFF',
+        borderColor: name === selected ? t.selBorder : t.border,
         borderWidth: name === selected ? 2 : 0.7
       }
     };
     if (name === selected) {
-      region.emphasis = { itemStyle: { areaColor: GOLD, borderColor: '#171A20', borderWidth: 2 } };
+      region.emphasis = { itemStyle: { areaColor: GOLD, borderColor: t.selBorder, borderWidth: 2 } };
     }
     regions.push(region);
   }
   regions.push({
     name: '南海诸岛',
-    itemStyle: { areaColor: '#EFB7B7', borderColor: '#EFB7B7', borderWidth: 0.3 },
-    emphasis: { itemStyle: { areaColor: GOLD, borderColor: '#EFB7B7', borderWidth: 0.3 } },
+    itemStyle: { areaColor: t.nanhai, borderColor: t.nanhai, borderWidth: 0.3 },
+    emphasis: { itemStyle: { areaColor: GOLD, borderColor: t.nanhai, borderWidth: 0.3 } },
     select: { disabled: true }
   });
   return {
@@ -128,17 +154,17 @@ function mapOption(){
       map: mapName, roam: true, scaleLimit: { min: 0.8, max: 5 },
       aspectScale: 0.82,
       layoutCenter: ['50%', '58%'], layoutSize: geoLayoutSize(),
-      itemStyle: { borderColor: '#FFFFFF', borderWidth: 0.7, areaColor: '#F4F4F4' },
-      emphasis: { label: { show: false }, itemStyle: { areaColor: GOLD, borderColor: '#FFFFFF', borderWidth: 1 } },
+      itemStyle: { borderColor: t.border, borderWidth: 0.7, areaColor: t.noData },
+      emphasis: { label: { show: false }, itemStyle: { areaColor: GOLD, borderColor: t.border, borderWidth: 1 } },
       regions: regions
     },
     tooltip: {
       trigger: 'item',
-      backgroundColor: '#FFFFFF',
-      borderColor: '#EEEEEE',
+      backgroundColor: t.tipBg,
+      borderColor: t.tipBorder,
       borderWidth: 1,
       padding: 0,
-      textStyle: { color: '#171A20', fontSize: 12.5 },
+      textStyle: { color: t.ink, fontSize: 12.5 },
       extraCssText: 'border-radius:4px;overflow:hidden;',
       formatter: tooltipCard,
       position: function(pt, params, dom, rect, size){
@@ -210,34 +236,36 @@ function sparkSVG(vals, fromYear){
   runs.push(cur);
   var last = xy[xy.length - 1];
   var y100 = padY + (plotB - padY) * (1 - 100 / top);
+  var t = T();
   return '<svg width="' + w + '" height="' + (h + 22) + '" style="display:block;">'
-    + '<line x1="' + padL + '" y1="' + y100.toFixed(1) + '" x2="' + plotR + '" y2="' + y100.toFixed(1) + '" stroke="#D0D1D2" stroke-width="1" stroke-dasharray="3 3"/>'
-    + runs.map(function(r){ return '<path d="' + segD(r) + '" fill="none" stroke="#E13D3D" stroke-width="1.8" stroke-linecap="round"/>'; }).join('')
-    + '<circle cx="' + xy[0].x.toFixed(1) + '" cy="' + xy[0].y.toFixed(1) + '" r="2.4" fill="#171A20"/>'
+    + '<line x1="' + padL + '" y1="' + y100.toFixed(1) + '" x2="' + plotR + '" y2="' + y100.toFixed(1) + '" stroke="' + t.sparkLine + '" stroke-width="1" stroke-dasharray="3 3"/>'
+    + runs.map(function(r){ return '<path d="' + segD(r) + '" fill="none" stroke="' + t.accent + '" stroke-width="1.8" stroke-linecap="round"/>'; }).join('')
+    + '<circle cx="' + xy[0].x.toFixed(1) + '" cy="' + xy[0].y.toFixed(1) + '" r="2.4" fill="' + t.ink + '"/>'
     + '<circle cx="' + last.x.toFixed(1) + '" cy="' + last.y.toFixed(1) + '" r="2.4" fill="'
-      + (last.idx === vals.length - 1 ? '#E13D3D' : '#171A20') + '"/>'
-    + '<text x="' + padL + '" y="' + (h + 12) + '" font-size="9.5" fill="#8E8E8E">' + fromYear + '</text>'
-    + '<text x="' + plotR + '" y="' + (h + 12) + '" font-size="9.5" fill="#8E8E8E" text-anchor="end">' + (fromYear + vals.length - 1) + '</text>'
-    + '<line x1="' + padL + '" y1="' + plotB + '" x2="' + plotR + '" y2="' + plotB + '" stroke="#D0D1D2" stroke-width="1"/>'
+      + (last.idx === vals.length - 1 ? t.accent : t.ink) + '"/>'
+    + '<text x="' + padL + '" y="' + (h + 12) + '" font-size="9.5" fill="' + t.faint + '">' + fromYear + '</text>'
+    + '<text x="' + plotR + '" y="' + (h + 12) + '" font-size="9.5" fill="' + t.faint + '" text-anchor="end">' + (fromYear + vals.length - 1) + '</text>'
+    + '<line x1="' + padL + '" y1="' + plotB + '" x2="' + plotR + '" y2="' + plotB + '" stroke="' + t.sparkLine + '" stroke-width="1"/>'
     + '</svg>';
 }
 function tooltipCard(params){
+  var t = T();
   var p = D.series[params.name];
-  if (!p) return '<div style="width:' + CARD_W + 'px;box-sizing:border-box;padding:14px 18px;font-size:12.5px;color:#5C5E62;">' + params.name + '（暂无数据）</div>';
+  if (!p) return '<div style="width:' + CARD_W + 'px;box-sizing:border-box;padding:14px 18px;font-size:12.5px;color:' + t.muted + ';">' + params.name + '（暂无数据）</div>';
   var head = '<div style="padding:14px 18px 6px;">'
-    + '<div style="font-family:\'Noto Sans SC\',Arial,sans-serif;font-weight:500;font-size:18px;color:#171A20;">' + params.name + '</div>'
-    + '<div style="font-size:11.5px;color:#8E8E8E;letter-spacing:normal;margin-top:2px;">' + Y0 + ' → ' + Y1 + ' 年出生人口</div>'
+    + '<div style="font-family:\'Noto Sans SC\',Arial,sans-serif;font-weight:500;font-size:18px;color:' + t.ink + ';">' + params.name + '</div>'
+    + '<div style="font-size:11.5px;color:' + t.faint + ';letter-spacing:normal;margin-top:2px;">' + Y0 + ' → ' + Y1 + ' 年出生人口</div>'
     + '</div>';
   var body = '<div style="padding:4px 18px 12px;">'
-    + '<div style="font-size:11.5px;color:#5C5E62;letter-spacing:normal;">下降幅度</div>'
-    + '<div style="font-family:\'Noto Sans SC\',Arial,sans-serif;font-weight:500;font-size:27px;line-height:1.3;color:#E13D3D;">'
+    + '<div style="font-size:11.5px;color:' + t.muted + ';letter-spacing:normal;">下降幅度</div>'
+    + '<div style="font-family:\'Noto Sans SC\',Arial,sans-serif;font-weight:500;font-size:27px;line-height:1.3;color:' + t.accent + ';">'
     + '↘ ' + fmt1(Math.abs(p.pct)) + ' <span style="font-size:13px;font-weight:500;">%</span></div>'
-    + '<div style="font-size:12px;color:#393C41;margin-top:6px;">'
-    + Y0 + ' 年 <b style="color:#171A20;">' + fmt1(p.b0) + ' 万</b> → ' + Y1 + ' 年 <b style="color:#171A20;">' + fmt1(p.b1) + ' 万</b>'
-    + '<div style="color:#8E8E8E;margin-top:2px;">共减少 ' + fmt1(Math.abs(p.abs)) + ' 万</div>'
+    + '<div style="font-size:12px;color:' + t.body + ';margin-top:6px;">'
+    + Y0 + ' 年 <b style="color:' + t.ink + ';">' + fmt1(p.b0) + ' 万</b> → ' + Y1 + ' 年 <b style="color:' + t.ink + ';">' + fmt1(p.b1) + ' 万</b>'
+    + '<div style="color:' + t.faint + ';margin-top:2px;">共减少 ' + fmt1(Math.abs(p.abs)) + ' 万</div>'
     + '</div></div>';
   var sparkBlock = '<div style="padding:2px 18px 14px;">'
-    + '<div style="font-size:11.5px;color:#5C5E62;letter-spacing:normal;margin-bottom:4px;">' + Y0 + '~' + Y1 + ' 年出生人口</div>'
+    + '<div style="font-size:11.5px;color:' + t.muted + ';letter-spacing:normal;margin-bottom:4px;">' + Y0 + '~' + Y1 + ' 年出生人口</div>'
     + sparkSVG(p.seg, Y0) + '</div>';
   return '<div style="width:' + CARD_W + 'px;box-sizing:border-box;">' + head + body + sparkBlock + '</div>';
 }
@@ -276,6 +304,7 @@ function ensureRankBar(){
   });
 }
 function renderRankBar(rows){
+  var t = T();
   var el = document.getElementById('d-rankBar');
   el.style.height = rows.length * 23 + 50 + 'px';
   ensureRankBar();
@@ -287,9 +316,10 @@ function renderRankBar(rows){
     grid: { left: 44, right: 46, top: 6, bottom: 22 },
     tooltip: {
       trigger: 'item',
-      /* ECharts 默认让悬停框边框跟随数据项颜色（第一名红柱下很明显），统一直接去掉 */
-      borderWidth: 0,
-      textStyle: { fontSize: 11.5, fontFamily: 'Noto Sans SC, Arial, sans-serif' },
+      backgroundColor: t.tipBg,
+      borderColor: t.tipBorder,
+      borderWidth: t.dark ? 1 : 0,
+      textStyle: { color: t.ink, fontSize: 11.5, fontFamily: 'Noto Sans SC, Arial, sans-serif' },
       formatter: function(p){
         var o = rankRows[p.dataIndex];
         return '<b>' + o.name + '</b>　' + Y0 + '→' + Y1 + '<br>'
@@ -314,13 +344,13 @@ function renderRankBar(rows){
          左缘，柱形仍按数值画（负数），但视觉上从左缘向右生长 */
       type: 'value', splitNumber: 4, inverse: true,
       axisLine: { show: false }, axisTick: { show: false },
-      splitLine: { lineStyle: { color: '#EEEEEE' } },
-      axisLabel: { fontFamily: 'Noto Sans SC, Arial, sans-serif', fontSize: 10, color: '#8E8E8E', formatter: function(v){ return v + '%'; } }
+      splitLine: { lineStyle: { color: t.gridLine } },
+      axisLabel: { fontFamily: 'Noto Sans SC, Arial, sans-serif', fontSize: 10, color: t.faint, formatter: function(v){ return v + '%'; } }
     },
     yAxis: {
       type: 'category', data: rankRows.map(function(o){ return shortName(o.name); }),
       axisLine: { show: false }, axisTick: { show: false },
-      axisLabel: { fontFamily: 'Noto Sans SC, Arial, sans-serif', fontSize: 11.5, color: '#393C41' }
+      axisLabel: { fontFamily: 'Noto Sans SC, Arial, sans-serif', fontSize: 11.5, color: t.body }
     },
     series: [{
       type: 'bar', barWidth: 10, cursor: 'pointer',
@@ -329,12 +359,12 @@ function renderRankBar(rows){
         var top = i === rankRows.length - 1;
         return {
           value: o.pct,
-          itemStyle: { color: top ? '#E13D3D' : '#D6D8DC', borderRadius: 2 },
+          itemStyle: { color: top ? t.accent : t.barBase, borderRadius: 2 },
           emphasis: {
-            itemStyle: { color: top ? '#C12F2F' : '#E13D3D' },
-            label: { color: top ? '#C12F2F' : '#E13D3D' }
+            itemStyle: { color: top ? t.accentHover : t.accent },
+            label: { color: top ? t.accentHover : t.accent }
           },
-          label: { position: 'right', color: top ? '#E13D3D' : '#8E8E8E', fontWeight: 400 }
+          label: { position: 'right', color: top ? t.accent : t.faint, fontWeight: 400 }
         };
       }),
       label: {
@@ -389,6 +419,7 @@ function provView(name){
   panelBirths.setOption(panelLineOption(p.seg), true);
 }
 function panelLineOption(vals){
+  var t = T();
   var yrs = [];
   for (var y = Y0; y <= Y1; y++) yrs.push(String(y));
   var curIdx = vals.length - 1;
@@ -400,7 +431,11 @@ function panelLineOption(vals){
       ? { left: 2, right: 12, top: 22, bottom: 8, containLabel: true }
       : { left: 58, right: 22, top: 22, bottom: 28 },
     tooltip: {
-      trigger: 'axis', textStyle: { fontSize: 11 },
+      trigger: 'axis',
+      backgroundColor: t.tipBg,
+      borderColor: t.tipBorder,
+      borderWidth: 1,
+      textStyle: { color: t.ink, fontSize: 11 },
       formatter: function(params){
         params = Array.isArray(params) ? params : [params];
         var p = null;
@@ -413,24 +448,24 @@ function panelLineOption(vals){
     },
     xAxis: {
       type: 'category', data: yrs, boundaryGap: false,
-      axisLine: { lineStyle: { color: '#EEEEEE' } }, axisTick: { show: false },
-      axisLabel: { fontFamily: 'Noto Sans SC, Arial, sans-serif', fontSize: 9.5, color: '#8E8E8E', interval: 0 }
+      axisLine: { lineStyle: { color: t.gridLine } }, axisTick: { show: false },
+      axisLabel: { fontFamily: 'Noto Sans SC, Arial, sans-serif', fontSize: 9.5, color: t.faint, interval: 0 }
     },
     yAxis: {
       type: 'value', splitNumber: 3,
-      splitLine: { lineStyle: { color: '#EEEEEE', type: 'dashed' } },
-      axisLabel: { fontFamily: 'Noto Sans SC, Arial, sans-serif', fontSize: 9.5, color: '#8E8E8E', formatter: '{value}' },
+      splitLine: { lineStyle: { color: t.gridLine, type: 'dashed' } },
+      axisLabel: { fontFamily: 'Noto Sans SC, Arial, sans-serif', fontSize: 9.5, color: t.faint, formatter: '{value}' },
       axisLine: { show: false }, axisTick: { show: false }
     },
     series: [{
       type: 'line', data: vals, symbol: 'none', smooth: 0.35,
-      lineStyle: { color: '#E13D3D', width: 2, cap: 'round', join: 'round' }
+      lineStyle: { color: t.accent, width: 2, cap: 'round', join: 'round' }
     }, {
       type: 'scatter', data: vals, symbolSize: 4,
-      itemStyle: { color: '#E13D3D', opacity: 0.85 }
+      itemStyle: { color: t.accent, opacity: 0.85 }
     }, {
       type: 'scatter', data: (vals[curIdx] != null)
-        ? [{ value: [curIdx, vals[curIdx]], symbolSize: 7, itemStyle: { color: '#E13D3D', borderColor: '#fff', borderWidth: 1.5 } }]
+        ? [{ value: [curIdx, vals[curIdx]], symbolSize: 7, itemStyle: { color: t.accent, borderColor: t.dotBorder, borderWidth: 1.5 } }]
         : []
     }]
   };
@@ -489,4 +524,10 @@ fillSelect();
 chart.setOption(mapOption());
 renderSide();
 renderDataTable();
+
+window.addEventListener('da-theme-change', function(){
+  updateLegend();
+  chart.setOption(mapOption(), true);
+  renderSide();
+});
 })();

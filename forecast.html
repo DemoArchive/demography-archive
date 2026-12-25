@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem("da-theme");if(t!=="dark"&&t!=="light")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>未来人口预测 - 人口档案馆</title>
 <meta name="description" content="中国未来人口预测（2026~2100）：总人口、出生人口、死亡人口与年减少人数，高 / 中 / 低三种情景，并可自定义生育率。本页数据均为预测结果，仅供参考。预测方法详见“人口预测模型”（队列要素法）">
@@ -327,8 +328,48 @@
     .page-note{padding:0 20px;}
     footer .foot-inner{padding:0 20px;}
   }
+
+  /* ---------- 夜间模式 ---------- */
+  html[data-theme="dark"]{
+    --bg:#0B0B0D;
+    --bg-soft:#161618;
+    --ink:#F5F5F7;
+    --body-c:#D1D1D6;
+    --muted:#A1A1A6;
+    --faint:#8E8E93;
+    --line:#2C2C2E;
+    --accent:#5B8BFF;
+  }
+  html[data-theme="dark"] ::selection{background:rgba(91,139,255,.28);}
+  html[data-theme="dark"] .seg{background:#161618;}
+  html[data-theme="dark"] .seg button.on{background:#2C2C2E;color:var(--ink);}
+  html[data-theme="dark"] .tfr-range::-webkit-slider-runnable-track{background:#3A3A3E;}
+  html[data-theme="dark"] .tfr-range::-webkit-slider-thumb{border-color:#161618;box-shadow:0 1px 4px rgba(0,0,0,.55);}
+  html[data-theme="dark"] .tfr-range::-moz-range-track{background:#3A3A3E;}
+  html[data-theme="dark"] .tfr-range::-moz-range-thumb{border-color:#161618;box-shadow:0 1px 4px rgba(0,0,0,.55);}
+  html[data-theme="dark"] .tfr-reset:hover:not(:disabled){border-color:#525258;}
+  html[data-theme="dark"] .lg-item.lg-custom .lg-sw,
+  html[data-theme="dark"] .srow.custom .sw{border-top-color:#F5F5F7;}
+  html[data-theme="dark"] .y-unit{color:var(--faint);}
+  html[data-theme="dark"] .stat{background:#161618;box-shadow:0 2px 14px rgba(0,0,0,.35);}
+  html[data-theme="dark"] .srow .dots{border-bottom-color:#3A3A3E;}
+  html[data-theme="dark"] .src-hint .tip,
+  html[data-theme="dark"] .term-hint .tip{background:#2C2C2E;color:#F5F5F7;box-shadow:0 8px 24px rgba(0,0,0,.45);}
+  html[data-theme="dark"] .src-hint .tip::after,
+  html[data-theme="dark"] .term-hint .tip::after{background:#2C2C2E;}
+  html[data-theme="dark"] .scen-item.h{background:linear-gradient(180deg,rgba(152,152,157,.16),rgba(152,152,157,.04));}
+  html[data-theme="dark"] .scen-item.m{background:linear-gradient(180deg,rgba(91,139,255,.18),rgba(91,139,255,.04));}
+  html[data-theme="dark"] .scen-item.l{background:linear-gradient(180deg,rgba(255,90,90,.18),rgba(255,90,90,.04));}
+  html[data-theme="dark"] .scen-item.m .sw{background:#5B8BFF !important;}
+  html[data-theme="dark"] .scen-item.l .sw{background:#FF5A5A !important;}
+  html[data-theme="dark"] .method-toggle{border-color:rgba(91,139,255,.45);background:rgba(91,139,255,.12);}
+  html[data-theme="dark"] .method-card summary:hover .method-toggle{background:rgba(91,139,255,.22);}
+  html[data-theme="dark"] .method-item{background:#161618;}
+  html[data-theme="dark"] .method-item h4 .num{background:rgba(91,139,255,.18);}
+  html[data-theme="dark"] .page-note .page-danger{color:#FF6B6B;}
+  html[data-theme="dark"] .page-note .warn{color:#F5F5F7;}
 </style>
-  <link rel="stylesheet" href="nav.css?v=68">
+  <link rel="stylesheet" href="nav.css?v=69">
 <script>(function(d){if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("ap-preload");setTimeout(function(){d.classList.remove("ap-preload");},4000);})(document.documentElement);</script>
 </head>
 <body>
@@ -754,7 +795,23 @@ function decRange(){
 
 var chart = echarts.init(document.getElementById('chart'));
 var MQ_NARROW = window.matchMedia('(max-width:960px)');
+function isDark(){ return document.documentElement.getAttribute('data-theme') === 'dark'; }
+function themeColors(){
+  var dark = isDark();
+  return {
+    line: dark ? '#2C2C2E' : '#EEEEEE',
+    label: dark ? '#8E8E93' : '#8E8E8E',
+    custom: dark ? '#F5F5F7' : '#171A20',
+    tipBg: dark ? '#1C1C1E' : '#FFFFFF',
+    tipBorder: dark ? '#3A3A3E' : '#EEEEEE',
+    tipText: dark ? '#F5F5F7' : '#171A20',
+    scen: dark
+      ? { '高预测': '#98989D', '中预测': '#5B8BFF', '低预测': '#FF5A5A' }
+      : { '高预测': '#8E8E8E', '中预测': '#3E6AE1', '低预测': '#E13D3D' }
+  };
+}
 function option(){
+  var tc = themeColors();
   var yUnit = document.getElementById('yUnit');
   if (yUnit) yUnit.textContent = '单位：' + (isPop() ? '亿人' : '万人');
   var yMin = 0, yMax = maxFor(metric), yInterval;
@@ -771,34 +828,39 @@ function option(){
        bottom 相应减小抵消 x 刻度被计入 grid 的高度 */
     grid: MQ_NARROW.matches ? { left: 2, right: 12, top: 44, bottom: 14, containLabel: true } : { left: 66, right: 24, top: 30, bottom: 34 },
     tooltip: {
-      trigger: 'axis', textStyle: { fontSize: 11.5 },
+      trigger: 'axis',
+      backgroundColor: tc.tipBg,
+      borderColor: tc.tipBorder,
+      textStyle: { fontSize: 11.5, color: tc.tipText },
       valueFormatter: function(v){ return fmtVal(v); }
     },
     xAxis: {
       type: 'category', data: years, boundaryGap: false,
-      axisLine: { onZero: false, lineStyle: { color: '#EEEEEE' } }, axisTick: { show: false },
-      axisLabel: { fontFamily: 'Noto Sans SC, Arial, sans-serif', fontSize: 10, color: '#8E8E8E', interval: function(index, value){ return value % 10 === 0; } }
+      axisLine: { onZero: false, lineStyle: { color: tc.line } }, axisTick: { show: false },
+      axisLabel: { fontFamily: 'Noto Sans SC, Arial, sans-serif', fontSize: 10, color: tc.label, interval: function(index, value){ return value % 10 === 0; } }
     },
     yAxis: {
       type: 'value', min: yMin, max: yMax, interval: yInterval, splitNumber: 5,
-      splitLine: { lineStyle: { color: '#EEEEEE' } },
-      axisLabel: { fontFamily: 'Noto Sans SC, Arial, sans-serif', fontSize: 10, color: '#8E8E8E', formatter: function(v){ return isPop() ? fmtY(v) : v.toLocaleString('en-US'); } },
+      splitLine: { lineStyle: { color: tc.line } },
+      axisLabel: { fontFamily: 'Noto Sans SC, Arial, sans-serif', fontSize: 10, color: tc.label, formatter: function(v){ return isPop() ? fmtY(v) : v.toLocaleString('en-US'); } },
       axisLine: { show: false }, axisTick: { show: false }
     },
     series: (function(){
       var list = SCEN.filter(function(sm){ return visible[sm.s]; }).map(function(sm){
+        var col = tc.scen[sm.s] || sm.c;
         return { name: sm.s, type: 'line', data: ser(metric, sm.s), symbol: 'none', smooth: 0.35,
-          lineStyle: { color: sm.c, width: sm.w }, itemStyle: { color: sm.c } };
+          lineStyle: { color: col, width: sm.w }, itemStyle: { color: col } };
       });
       if (customData){
         list.push({ name: customLabel(), type: 'line', data: customData[metric], symbol: 'none', smooth: 0.35,
-          lineStyle: { color: '#171A20', width: 2.2, type: 'dashed' }, itemStyle: { color: '#171A20' }, z: 4 });
+          lineStyle: { color: tc.custom, width: 2.2, type: 'dashed' }, itemStyle: { color: tc.custom }, z: 4 });
       }
       return list;
     })()
   };
 }
 function stats(){
+  var tc = themeColors();
   var name = METRICS.filter(function(m){ return m.k === metric; })[0].name;
   var marks = [2035, 2050, 2075, 2100];
   var unit = isPop() ? '亿' : '万';
@@ -809,10 +871,10 @@ function stats(){
           + '<div class="k"><span>' + name + '（' + y + '）</span><span class="unit">' + unit + '</span></div>'
           + '<div class="srows">';
     var rows = SCEN.map(function(sm){
-      return { s: sm.s, c: sm.c, v: idx >= 0 ? ser(metric, sm.s)[idx] : null, mid: sm.s === '中预测', custom: false };
+      return { s: sm.s, c: tc.scen[sm.s] || sm.c, v: idx >= 0 ? ser(metric, sm.s)[idx] : null, mid: sm.s === '中预测', custom: false };
     });
     if (customData){
-      rows.push({ s: '自定义', c: '#171A20', v: idx >= 0 ? customData[metric][idx] : null, mid: false, custom: true });
+      rows.push({ s: '自定义', c: tc.custom, v: idx >= 0 ? customData[metric][idx] : null, mid: false, custom: true });
     }
     rows.forEach(function(row){
       var val = row.v == null ? '—' : (isPop() ? fmtY(row.v) : fmtW(row.v));
@@ -830,10 +892,11 @@ function stats(){
   col.classList.toggle('has-custom', !!customData);
 }
 function renderLegend(){
+  var tc = themeColors();
   var html = '';
   SCEN.forEach(function(sm){
     html += '<span class="lg-item' + (visible[sm.s] ? '' : ' off') + '" data-s="' + sm.s + '" role="button" tabindex="0">'
-          + '<span class="lg-sw" style="background:' + sm.c + '"></span>'
+          + '<span class="lg-sw" style="background:' + (tc.scen[sm.s] || sm.c) + '"></span>'
           + '<span class="lg-t">' + sm.s + '</span>'
           + '<span class="src-hint" tabindex="0"><i class="info">ⓘ</i><span class="tip">' + sm.tip + '</span></span>'
           + '</span>';
@@ -945,10 +1008,15 @@ function applyHash(){
   if (/^(pop|births|death|dec)$/.test(h) && h !== metric) setMetric(h);
 }
 window.addEventListener('hashchange', applyHash);
+window.addEventListener('da-theme-change', function(){
+  chart.setOption(option(), true);
+  renderLegend();
+  stats();
+});
 applyHash();
 })();
 </script>
-  <script src="nav.js?v=54"></script>
+  <script src="nav.js?v=55"></script>
 <script>
 (function(){
   var method = document.getElementById('method');

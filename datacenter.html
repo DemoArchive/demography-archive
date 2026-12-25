@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem("da-theme");if(t!=="dark"&&t!=="light")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>数据中心 - 人口档案馆</title>
 <meta name="description" content="人口档案馆：数据中心，全国历年出生人口、未来人口预测、各省历年出生数据——在线浏览，xlsx 一键下载。">
@@ -190,14 +191,15 @@
   .src-h i{width:16px;height:2px;border-radius:1px;flex:none;}
   .src-row{padding:2px 0;font-size:11.5px;line-height:1.9;letter-spacing:normal;color:var(--faint);font-weight:400;}
   .chart-box>div{width:100%;height:100%;display:block;}
-  .mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .mini-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;}
   .mini{
     background:#FFFFFF;border:1px solid var(--line);border-radius:12px;
     padding:16px 18px 12px;box-shadow:0 1px 4px rgba(0,0,0,.025);
+    min-width:0;overflow:hidden;
   }
   .mini h3{font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:-.01em;color:var(--ink);margin-bottom:2px;}
   .mini .u{font-size:11px;color:var(--faint);letter-spacing:normal;margin-bottom:8px;}
-  .mini .c{height:200px;}
+  .mini .c{width:100%;height:200px;}
   .mini .dl-row{display:flex;justify-content:flex-end;margin-top:8px;padding-top:10px;border-top:1px solid #F0F0F4;}
   .mini .dl{padding:5px 12px;font-size:11.5px;}
 
@@ -294,8 +296,39 @@
     .decline-grid{grid-template-columns:1fr;gap:10px;padding:12px 10px 8px;}
     footer .foot-inner{padding:0 20px;}
   }
+
+  /* ---------- 夜间模式 ---------- */
+  html[data-theme="dark"]{
+    --bg:#0B0B0D; --bg-soft:#161618; --bg-elevated:#161618; --ink:#F5F5F7; --body-c:#D1D1D6;
+    --muted:#A1A1A6; --faint:#8E8E93; --line:#2C2C2E; --hair:rgba(255,255,255,.10); --accent:#2997FF; --accent-wash:rgba(41,151,255,.16);
+  }
+  html[data-theme="dark"] ::selection{background:rgba(41,151,255,.28);}
+  html[data-theme="dark"] .toc{background:var(--bg-elevated);border-color:var(--hair);}
+  html[data-theme="dark"] .toc-t{border-bottom-color:var(--hair);}
+  html[data-theme="dark"] .toc a:hover{background:rgba(255,255,255,.06);}
+  html[data-theme="dark"] .toc a.on{background:rgba(255,255,255,.08);}
+  html[data-theme="dark"] .dl{
+    background:#1C1C1E;border-color:#3A3A3E;color:var(--ink);
+    box-shadow:0 1px 3px rgba(0,0,0,.35);
+  }
+  html[data-theme="dark"] .dl:hover{
+    border-color:var(--accent);color:var(--accent);background:rgba(41,151,255,.12);
+    box-shadow:0 2px 10px rgba(41,151,255,.18);
+  }
+  html[data-theme="dark"] .chart-box,
+  html[data-theme="dark"] .mini,
+  html[data-theme="dark"] .decline-grid{
+    background:#161618;border-color:var(--line);
+    box-shadow:0 2px 10px rgba(0,0,0,.32);
+  }
+  html[data-theme="dark"] .mini .dl-row{border-top-color:var(--line);}
+  html[data-theme="dark"] .prov-grid a:hover{
+    background:#222226;border-color:var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.4);
+  }
+  html[data-theme="dark"] .src-note .src:nth-child(1) .src-h i{background:#5B8BFF !important;}
+  html[data-theme="dark"] .src-note .src:nth-child(2) .src-h i{background:#F5F5F7 !important;}
 </style>
-  <link rel="stylesheet" href="nav.css?v=68">
+  <link rel="stylesheet" href="nav.css?v=69">
 <script>(function(d){if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("ap-preload");setTimeout(function(){d.classList.remove("ap-preload");},4000);})(document.documentElement);</script>
 </head>
 <body>
@@ -632,7 +665,25 @@
 <script>
 (function(){
 "use strict";
-var FONT = { fontFamily: 'Noto Sans SC, Arial, sans-serif', fontSize: 10, color: '#8E8E8E' };
+var FONT_FAMILY = 'Noto Sans SC, Arial, sans-serif';
+function isDark(){ return document.documentElement.getAttribute('data-theme') === 'dark'; }
+function tc(){
+  var dark = isDark();
+  return {
+    line: dark ? '#2C2C2E' : '#EEEEEE',
+    label: dark ? '#8E8E93' : '#8E8E8E',
+    legend: dark ? '#A1A1A6' : '#5C5E62',
+    yuwa: dark ? '#F5F5F7' : '#171A20',
+    blue: dark ? '#5B8BFF' : '#3E6AE1',
+    red: dark ? '#FF5A5A' : '#E13D3D',
+    high: dark ? '#98989D' : '#8E8E8E',
+    barBase: dark ? '#3A3A40' : '#D6D8DC',
+    yLabel: dark ? '#D1D1D6' : '#393C41',
+    tipBg: dark ? '#1C1C1E' : '#FFFFFF',
+    tipBorder: dark ? '#3A3A3E' : '#EEEEEE',
+    tipText: dark ? '#F5F5F7' : '#171A20'
+  };
+}
 /* 窄屏下收窄绘图区留白：桌面端按宽画布定死的 left/right 在手机上会吃掉约 1/4 宽度，
    折线区域被压缩；窄屏改用 containLabel 自适应贴边（y 轴刻度贴画布左缘，宽度随刻度自动适配），
    bottom 相应减小抵消 x 刻度被计入 grid 的高度 */
@@ -640,14 +691,15 @@ function mqNarrow(){ return window.matchMedia('(max-width:960px)').matches; }
 function natGrid(){ return mqNarrow() ? { left: 2, right: 12, top: 34, bottom: 10, containLabel: true } : { left: 56, right: 20, top: 34, bottom: 30 }; }
 function censusGrid(){ return mqNarrow() ? { left: 2, right: 12, top: 20, bottom: 10, containLabel: true } : { left: 56, right: 20, top: 20, bottom: 30 }; }
 function baseAxis(years, every){
+  var c = tc();
   return [
     { type: 'category', data: years, boundaryGap: false,
-      axisLine: { lineStyle: { color: '#EEEEEE' } }, axisTick: { show: false },
-      axisLabel: { fontFamily: FONT.fontFamily, fontSize: 9.5, color: FONT.color, interval: every } },
+      axisLine: { lineStyle: { color: c.line } }, axisTick: { show: false },
+      axisLabel: { fontFamily: FONT_FAMILY, fontSize: 9.5, color: c.label, interval: every } },
     { type: 'value', splitNumber: 4,
-      splitLine: { lineStyle: { color: '#EEEEEE' } },
+      splitLine: { lineStyle: { color: c.line } },
       /* 纵轴不显示 0 刻度：0 与横轴基线重合，标出易显拥挤 */
-      axisLabel: { fontFamily: FONT.fontFamily, fontSize: 9.5, color: FONT.color, formatter: function(v){ return v === 0 ? '' : v.toLocaleString('en-US'); } },
+      axisLabel: { fontFamily: FONT_FAMILY, fontSize: 9.5, color: c.label, formatter: function(v){ return v === 0 ? '' : v.toLocaleString('en-US'); } },
       axisLine: { show: false }, axisTick: { show: false } }
   ];
 }
@@ -656,30 +708,35 @@ function lineSeries(name, data, color, w){
     lineStyle: { color: color, width: w }, itemStyle: { color: color } };
 }
 
-/* 全国出生人口（双源对比：统计局蓝实线 + 育娲黑实线） */
+/* 全国出生人口（双源对比：统计局蓝实线 + 育娲黑/白实线） */
 var N = window.NATL_DATA;
 var Y = window.YUWA_DATA;
 var cNat = echarts.init(document.getElementById('chartNat'));
-cNat.setOption({
-  legend: { top: 0, left: 2, itemWidth: 18, itemHeight: 2,
-    textStyle: { color: '#5C5E62', fontSize: 10.5, fontFamily: FONT.fontFamily }, itemGap: 14 },
-  grid: natGrid(),
-  tooltip: { trigger: 'axis', textStyle: { fontSize: 11.5 }, valueFormatter: function(v){ return fmtW(v) + ' 万'; } },
-  xAxis: baseAxis(N.years, Math.ceil(N.years.length / 9))[0],
-  yAxis: baseAxis(N.years, 0)[1],
-  series: [lineSeries('国家统计局', N.births, '#3E6AE1', 1.8),
-    { name: '育娲人口智库', type: 'line', data: Y.births, symbol: 'none', smooth: 0.35,
-      lineStyle: { color: '#171A20', width: 1.6 }, itemStyle: { color: '#171A20' } }]
-});
+function natOpt(){
+  var c = tc();
+  return {
+    legend: { top: 0, left: 2, itemWidth: 18, itemHeight: 2,
+      textStyle: { color: c.legend, fontSize: 10.5, fontFamily: FONT_FAMILY }, itemGap: 14 },
+    grid: natGrid(),
+    tooltip: { trigger: 'axis', backgroundColor: c.tipBg, borderColor: c.tipBorder, textStyle: { fontSize: 11.5, color: c.tipText }, valueFormatter: function(v){ return fmtW(v) + ' 万'; } },
+    xAxis: baseAxis(N.years, Math.ceil(N.years.length / 9))[0],
+    yAxis: baseAxis(N.years, 0)[1],
+    series: [lineSeries('国家统计局', N.births, c.blue, 1.8),
+      { name: '育娲人口智库', type: 'line', data: Y.births, symbol: 'none', smooth: 0.35,
+        lineStyle: { color: c.yuwa, width: 1.6 }, itemStyle: { color: c.yuwa } }]
+  };
+}
+cNat.setOption(natOpt());
 
 /* 预测 2×2 */
 var F = window.FORECAST_DATA;
-var SCEN = [
-  { s: '高预测', c: '#8E8E8E', w: 1.3 },
-  { s: '中预测', c: '#3E6AE1', w: 2.2 },
-  { s: '低预测', c: '#E13D3D', w: 1.5 }
-];
 function miniOpt(kind){
+  var c = tc();
+  var SCEN = [
+    { s: '高预测', c: c.high, w: 1.3 },
+    { s: '中预测', c: c.blue, w: 2.2 },
+    { s: '低预测', c: c.red, w: 1.5 }
+  ];
   var isPop = kind === 'pop';
   var series = SCEN.map(function(sc){
     var arr = F.data[sc.s + '_' + kind] || [];
@@ -690,8 +747,8 @@ function miniOpt(kind){
   if (isPop) yAxis.axisLabel.formatter = function(v){ return v === 0 ? '' : v.toFixed(1); };
   return {
     grid: mqNarrow() ? { left: 2, right: 10, top: 26, bottom: 4, containLabel: true } : { left: 52, right: 12, top: 26, bottom: 24 },
-    legend: { top: 0, left: 2, itemWidth: 12, itemHeight: 2, textStyle: { color: '#5C5E62', fontSize: 10.5 }, itemGap: 10 },
-    tooltip: { trigger: 'axis', textStyle: { fontSize: 10.5 }, valueFormatter: function(v){ return isPop ? (Math.round(v * 100) / 100).toFixed(2) + ' 亿' : fmtW(v) + ' 万'; } },
+    legend: { top: 0, left: 2, itemWidth: 12, itemHeight: 2, textStyle: { color: c.legend, fontSize: 10.5 }, itemGap: 10 },
+    tooltip: { trigger: 'axis', backgroundColor: c.tipBg, borderColor: c.tipBorder, textStyle: { fontSize: 10.5, color: c.tipText }, valueFormatter: function(v){ return isPop ? (Math.round(v * 100) / 100).toFixed(2) + ' 亿' : fmtW(v) + ' 万'; } },
     xAxis: baseAxis(F.years, Math.ceil(F.years.length / 6))[0],
     yAxis: yAxis,
     series: series
@@ -700,17 +757,21 @@ function miniOpt(kind){
 function fmtW(v){ return Math.round(v).toLocaleString('en-US'); }
 var cCensus = null;
 var ccEl = document.getElementById('chartCensus');
-if (ccEl) {
-  cCensus = echarts.init(ccEl);
-  var C = window.CENSUS_DATA;
-  cCensus.setOption({
+var C = window.CENSUS_DATA;
+function censusOpt(){
+  var c = tc();
+  return {
     grid: censusGrid(),
-    tooltip: { trigger: 'axis', textStyle: { fontSize: 11.5 }, valueFormatter: function(v){ return fmtW(v) + ' 万'; } },
+    tooltip: { trigger: 'axis', backgroundColor: c.tipBg, borderColor: c.tipBorder, textStyle: { fontSize: 11.5, color: c.tipText }, valueFormatter: function(v){ return fmtW(v) + ' 万'; } },
     xAxis: baseAxis(C.years, Math.ceil(C.years.length / 9))[0],
     yAxis: baseAxis(C.years, 0)[1],
     series: [{ name: '2020 年仍在世人口', type: 'line', data: C.values, symbol: 'none', smooth: 0.35,
-      lineStyle: { color: '#3E6AE1', width: 1.8 }, itemStyle: { color: '#3E6AE1' } }]
-  });
+      lineStyle: { color: c.blue, width: 1.8 }, itemStyle: { color: c.blue } }]
+  };
+}
+if (ccEl) {
+  cCensus = echarts.init(ccEl);
+  cCensus.setOption(censusOpt());
 }
 /* 各年代年均出生人口 */
 var D = {
@@ -723,22 +784,23 @@ var cDec = echarts.init(document.getElementById('chartDecade'));
 var MQ_NARROW = window.matchMedia('(max-width:960px)');
 function decOpt(){
   var narrow = MQ_NARROW.matches;
+  var c = tc();
   return {
   /* 窄屏 containLabel 自适应贴边：y 轴刻度贴画布左缘，斜排 x 刻度计入 grid（bottom 相应减小） */
   grid: narrow ? { left: 2, right: 12, top: 30, bottom: 12, containLabel: true } : { left: 56, right: 20, top: 30, bottom: 30 },
-  tooltip: { trigger: 'axis', textStyle: { fontSize: 11.5 }, valueFormatter: function(v){ return fmtW(v) + ' 万'; } },
+  tooltip: { trigger: 'axis', backgroundColor: c.tipBg, borderColor: c.tipBorder, textStyle: { fontSize: 11.5, color: c.tipText }, valueFormatter: function(v){ return fmtW(v) + ' 万'; } },
   xAxis: { type: 'category', data: D.labels, boundaryGap: true,
-    axisLine: { lineStyle: { color: '#EEEEEE' } }, axisTick: { show: false },
-    axisLabel: { fontFamily: FONT.fontFamily, fontSize: 9.5, color: FONT.color, interval: 0,
+    axisLine: { lineStyle: { color: c.line } }, axisTick: { show: false },
+    axisLabel: { fontFamily: FONT_FAMILY, fontSize: 9.5, color: c.label, interval: 0,
       rotate: narrow ? 30 : 0,
       formatter: function(v){ return narrow ? v.replace('上世纪', '') : v; } } },
   yAxis: { type: 'value', splitNumber: 4,
-    splitLine: { lineStyle: { color: '#EEEEEE' } },
-    axisLabel: { fontFamily: FONT.fontFamily, fontSize: 9.5, color: FONT.color, formatter: function(v){ return v === 0 ? '' : v.toLocaleString('en-US'); } },
+    splitLine: { lineStyle: { color: c.line } },
+    axisLabel: { fontFamily: FONT_FAMILY, fontSize: 9.5, color: c.label, formatter: function(v){ return v === 0 ? '' : v.toLocaleString('en-US'); } },
     axisLine: { show: false }, axisTick: { show: false } },
   series: [{ name: '年平均出生人口', type: 'bar', data: D.values, barWidth: '52%',
-    itemStyle: { color: '#3E6AE1', borderRadius: [2, 2, 0, 0] },
-    label: { show: true, position: 'top', fontFamily: FONT.fontFamily, fontSize: 9.5, color: '#5C5E62',
+    itemStyle: { color: c.blue, borderRadius: [2, 2, 0, 0] },
+    label: { show: true, position: 'top', fontFamily: FONT_FAMILY, fontSize: 9.5, color: c.legend,
       formatter: function(p){ return p.value.toLocaleString('en-US'); } } }]
   };
 }
@@ -762,16 +824,16 @@ function dcGrid(){
     ? { left: 2, right: 40, top: 10, bottom: 8, containLabel: true }
     : { left: 52, right: 56, top: 10, bottom: 24 };
 }
-function dcChart(el, rows){
-  el.style.height = (rows.length * 23 + 34) + 'px';
-  var c = echarts.init(el);
+function dcOpt(rows){
+  var c = tc();
   /* 类目轴首项在最底部：倒序放入，降幅最大的才排在顶端 */
   var list = rows.slice().reverse();
-  c.setOption({
+  return {
     grid: dcGrid(),
     tooltip: {
-      trigger: 'item', borderWidth: 0,
-      textStyle: { fontSize: 11.5, fontFamily: 'Noto Sans SC, Arial, sans-serif' },
+      trigger: 'item', borderWidth: 1,
+      backgroundColor: c.tipBg, borderColor: c.tipBorder,
+      textStyle: { fontSize: 11.5, fontFamily: FONT_FAMILY, color: c.tipText },
       formatter: function(p){
         var o = list[p.dataIndex];
         return '<b>' + o.name + '</b>　' + DC.y0 + ' → ' + DC.y1 + '<br>'
@@ -782,14 +844,14 @@ function dcChart(el, rows){
     xAxis: {
       type: 'value', min: 0, max: DCMAX, splitNumber: 4,
       axisLine: { show: false }, axisTick: { show: false },
-      splitLine: { lineStyle: { color: '#EEEEEE' } },
-      axisLabel: { fontFamily: 'Noto Sans SC, Arial, sans-serif', fontSize: 9.5, color: '#8E8E8E',
+      splitLine: { lineStyle: { color: c.line } },
+      axisLabel: { fontFamily: FONT_FAMILY, fontSize: 9.5, color: c.label,
         formatter: function(v){ return v === 0 ? '0%' : '−' + v + '%'; } }
     },
     yAxis: {
       type: 'category', data: list.map(function(o){ return dcShort(o.name); }),
       axisLine: { show: false }, axisTick: { show: false },
-      axisLabel: { fontFamily: 'Noto Sans SC, Arial, sans-serif', fontSize: 11, color: '#393C41' }
+      axisLabel: { fontFamily: FONT_FAMILY, fontSize: 11, color: c.yLabel }
     },
     series: [{
       type: 'bar', barWidth: 10,
@@ -798,16 +860,22 @@ function dcChart(el, rows){
         var top = o === dcRows[0];
         return {
           value: Math.abs(o.pct),
-          itemStyle: { color: top ? '#E13D3D' : '#D6D8DC', borderRadius: 2 },
-          label: { position: 'right', color: top ? '#E13D3D' : '#8E8E8E' }
+          itemStyle: { color: top ? c.red : c.barBase, borderRadius: 2 },
+          label: { position: 'right', color: top ? c.red : c.label }
         };
       }),
       label: {
-        show: true, fontFamily: 'Noto Sans SC, Arial, sans-serif', fontSize: 10, fontWeight: 400,
+        show: true, fontFamily: FONT_FAMILY, fontSize: 10, fontWeight: 400,
         formatter: function(p){ return '−' + dcFmt(p.value) + '%'; }
       }
     }]
-  });
+  };
+}
+function dcChart(el, rows){
+  el.style.height = (rows.length * 23 + 34) + 'px';
+  var c = echarts.init(el);
+  c._rows = rows;
+  c.setOption(dcOpt(rows));
   return c;
 }
 (function(){
@@ -826,6 +894,13 @@ var charts = [];
   c.setOption(miniOpt(pair[1]));
   c._kind = pair[1];
   charts.push(c);
+});
+window.addEventListener('da-theme-change', function(){
+  cNat.setOption(natOpt(), true);
+  if (cCensus) cCensus.setOption(censusOpt(), true);
+  if (cDec) cDec.setOption(decOpt(), true);
+  charts.forEach(function(c){ if (c._kind) c.setOption(miniOpt(c._kind), true); });
+  dcCharts.forEach(function(c){ if (c._rows) c.setOption(dcOpt(c._rows), true); });
 });
 /* 断点翻转时需重设 grid（resize 只重算尺寸，不会改留白）；同断点内仅 resize */
 var lastNarrow = mqNarrow();
@@ -911,6 +986,6 @@ grid.innerHTML = html;
   update();
 })();
 </script>
-  <script src="nav.js?v=54"></script>
+  <script src="nav.js?v=55"></script>
 </body>
 </html>
